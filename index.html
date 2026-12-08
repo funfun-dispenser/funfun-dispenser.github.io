@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6c4df6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fun Fun 配藥員">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Fun Fun 配藥員</title>
+<style>
+:root{
+  --bg:#f6f4ff; --card:#fff; --ink:#23213a; --mute:#7a7794; --line:#e7e4f6;
+  --ok:#1f9d6b; --okbg:#e3f7ee; --bad:#e04b5a; --badbg:#fdecee; --hint:#f4a300;
+  --brand:#6c4df6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{padding-top:max(20px,env(safe-area-inset-top))!important;padding-bottom:max(80px,env(safe-area-inset-bottom))!important;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Noto Sans TC",sans-serif;padding:20px 16px 80px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:24px;margin:4px 0 2px;letter-spacing:-.2px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:14px}
+.tabs{display:flex;gap:8px;margin:0 0 20px;background:#ece9fb;border-radius:14px;padding:5px}
+.tabs button{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:10px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--brand);box-shadow:0 2px 8px rgba(80,60,160,.12)}
+.panel{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 4px 24px rgba(80,60,160,.08);margin-bottom:20px}
+.panel h2{font-size:15px;margin:0 0 14px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.chap{border:2px solid transparent;border-radius:16px;padding:14px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);background:var(--c);transition:.15s}
+.chap b{display:block;font-size:15px;line-height:1.3}
+.chap span{font-size:13px;color:rgba(35,33,58,.6)}
+.chap.on{border-color:var(--cd);box-shadow:0 4px 14px rgba(0,0,0,.1);transform:translateY(-1px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--cd,var(--brand));border-color:var(--cd,var(--brand));color:#fff}
+.chip small{opacity:.7;margin-left:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{white-space:nowrap;border:0;border-radius:14px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;background:var(--brand);color:#fff}
+.btn.ghost{background:#efecff;color:var(--brand)}
+.btn.warn{background:#fff3d6;color:#a86d00}
+.btn.good{background:var(--ok)}
+.btn:disabled{opacity:.4;cursor:default}
+.big{width:100%;padding:16px;font-size:17px}
+.note{font-size:13px;color:var(--mute)}
+/* quiz */
+.bar{height:8px;border-radius:8px;background:#ece9fb;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#6c4df6,#f06bb0);width:0;transition:.3s}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-bottom:10px}
+.stage{border-radius:20px;background:linear-gradient(160deg,var(--sc1),var(--sc2));padding:8px 8px 4px;margin-bottom:14px}
+.stage svg{width:100%;height:auto;display:block}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.tag{background:#f3f1ff;border-radius:10px;padding:5px 10px;font-size:13px;color:#4b3fb5;font-weight:600}
+.tag.use{background:#fff3d6;color:#8a5a00}
+.tag.fc{background:#e6f6ff;color:#0b6a9a}
+.field{margin:0 0 14px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:5px}
+.field input{width:100%;font:inherit;font-size:19px;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);outline:0}
+.field input:focus{border-color:var(--brand)}
+.field.ok input{border-color:var(--ok);background:var(--okbg)}
+.field.bad input{border-color:var(--bad);background:var(--badbg)}
+.hintlv{margin:0 0 10px;padding:8px 12px;background:#fff6dc;border:2px solid #f4a300;border-radius:12px;font-size:14px;font-weight:600;color:#8a5a00}
+.hintline{font:600 17px ui-monospace,Menlo,monospace;letter-spacing:2px;color:#b57a00;min-height:0;margin-top:5px}
+.ans{font-size:14px;color:var(--ok);margin-top:5px;font-weight:700}
+.field.bad .ans{color:var(--bad)}
+.info{background:#faf9ff;border-radius:14px;padding:14px;margin:6px 0 14px;font-size:14px}
+.info div{margin:3px 0}
+.sum{text-align:center;padding:10px 0}
+.sum .n{font-size:54px;font-weight:800;background:linear-gradient(90deg,#6c4df6,#f06bb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* table */
+.tbl{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14px}
+.tbl th{text-align:left;font-size:12px;color:var(--mute);padding:0 10px 4px;font-weight:700}
+.tbl td{background:#faf9ff;padding:10px;vertical-align:top}
+.tbl td:first-child{border-radius:12px 0 0 12px}.tbl td:last-child{border-radius:0 12px 12px 0}
+.tbl tr.sech td{background:var(--c);font-weight:800;border-radius:12px;padding:9px 12px}
+.m{filter:blur(7px);cursor:pointer;user-select:none;transition:.2s}
+.m.show{filter:none}
+.tbwrap{overflow-x:auto}
+.eg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+.phgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px}
+figure.ph{margin:0;position:relative;border-radius:14px;overflow:hidden;background:#fff}
+.ph img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ph figcaption{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:2px 8px;border-radius:8px}
+.ph .x{position:absolute;right:6px;top:6px;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:50%;width:28px;height:28px;font-size:13px;cursor:pointer}
+.empty-ph{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:2px dashed #cfc9ee;border-radius:14px;color:var(--mute);font-size:13px;background:#faf9ff}
+a.chip{text-decoration:none;display:inline-block}
+label.chip{display:inline-block}
+.lk{font-size:13px;text-decoration:none;color:var(--brand);white-space:nowrap}
+
+/* moa */
+.moa{background:#fff;border-radius:18px;padding:14px 14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);color:#23213a;font-size:14px;line-height:1.5}
+.moa-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:0 36px 8px 2px}
+.moa-top b{display:block;font-size:17px}.moa-top span{font-size:12.5px;color:#6b6890}.moa-top em{font-style:normal;font-size:12px;background:#eeedfe;color:#534ab7;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.moa-ctl{display:flex;gap:8px;margin:10px 0 8px}
+.moa-cnt{display:flex;gap:8px}.moa-cnt div{flex:1;border-radius:12px;padding:8px 12px;font-size:13px}
+.moa-cnt .c1{background:#eaf3de;color:#27500a}.moa-cnt .c2{background:#faeeda;color:#633806}.moa-cnt b{display:block;font-size:22px;font-weight:600}
+.moa-res{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f5f4fc;font-size:14px}
+.tag-on,.tag-off{display:inline-block;font-size:11.5px;font-weight:700;border-radius:8px;padding:1px 8px;margin-right:4px}
+.tag-on{background:#fae6dc;color:#993c1d}.tag-off{background:#e5e3f3;color:#534ab7}
+.moa-gl{margin-top:10px}.moa-gl h4{margin:0 0 6px;font-size:13px;color:#3c3489}
+.gl{border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#f4f2ff;border-left:4px solid #6c4df6}
+.gl:nth-child(3n+2){background:#e9f7f1;border-left-color:#1d9e75}.gl:nth-child(3n){background:#fff1e8;border-left-color:#d85a30}
+.gl .gk{font-weight:700;font-size:14px;color:#26215c}.gl .gf{font-size:13px;color:#45426b;margin-top:1px}
+.gl .gr{font-size:12.5px;color:#3a3a4a;margin-top:5px;line-height:1.5}.gl .gr b{color:#6c4df6;font-weight:600}
+.moa-ai{margin-top:8px;font-size:12px;color:#8a6d1a}
+.moa-x{margin-top:8px;font-size:13px;color:#3c3489;background:#eeedfe;border-radius:10px;padding:8px 12px}
+.moa-cl{margin-top:8px;font-size:13px;color:#45426b;background:#fff7e6;border-radius:10px;padding:8px 12px}.moa-cl b{display:block;color:#854f0b;font-size:12px;margin-bottom:2px}
+.srchbar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 14px;padding:14px 16px;border:2px solid #e6e3f7;border-radius:16px;background:#fff;color:#8a86ad;font-size:16px;text-align:left;cursor:pointer;box-shadow:0 2px 10px rgba(108,77,246,.08)}
+.srchbar:active{transform:scale(.99)}
+.srch{background:#fff;border-radius:18px;padding:14px 14px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3);color:#23213a;min-height:320px}
+.srch-in{padding-right:40px}.srch-in input{width:100%;padding:13px 14px;font-size:17px;border:2px solid #e6e3f7;border-radius:14px;outline:none}.srch-in input:focus{border-color:#6c4df6}
+.srch-hint{color:#6b6890;font-size:14px;margin:16px 4px}
+.srch-r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #f0eef9;padding:12px 4px;cursor:pointer;color:#23213a}
+.srch-r .dot{width:10px;height:10px;border-radius:50%;flex:none}.srch-r .t{flex:1;min-width:0}.srch-r b{display:block;font-size:16px}.srch-r small{color:#7a77a0;font-size:12.5px}.srch-r .go{color:#b0acd0;font-size:22px}
+.srch-back{border:0;background:#f1effc;color:#534ab7;border-radius:12px;padding:8px 14px;font-size:14px;margin:12px 0 6px;cursor:pointer}
+.sd-head{border-left:5px solid;padding:6px 0 6px 12px;margin-top:6px}
+.sd-n{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}.sd-n small{width:70px;color:#7a77a0;font-size:12px}.sd-n b{font-size:19px;flex:1;min-width:120px;word-break:break-word}
+.sd-st{margin-top:4px;color:#534ab7;font-weight:600;font-size:14px}
+.sd-sec{margin-top:16px}.sd-sec h4{margin:0 0 6px;font-size:14px;color:#534ab7}.sd-sec p{margin:0;font-size:14.5px;line-height:1.55}.sd-sec ul{margin:0;padding-left:20px;font-size:14.5px;line-height:1.6}
+.sd-fl{font-weight:600;margin-bottom:6px!important}.sd-f{display:flex;gap:10px;padding:7px 10px;border-radius:10px;font-size:13.5px;background:#f8f7fd;margin-bottom:5px}.sd-f.on{background:#eeedfe;outline:2px solid #aaa2f0}.sd-f b{flex:1}.sd-f span{color:#45426b}
+.srch-ai{margin-top:6px!important;font-size:12px!important;color:#8a6d1a}
+.spk-sm{flex:none;width:auto;height:auto;padding:5px 11px;font-size:13px;line-height:1.3;white-space:nowrap;border-radius:12px}
+/* home */
+body.home .wrap>h1,body.home .wrap>.sub,body.home #srchbtn,body.home #tabs{display:none}
+#tabs{display:none}
+.hm-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:6px}.hm-hd h2{margin:0;font-size:24px;line-height:1.25}.hm-hd small{display:block;color:#7a77a0;font-size:13px;margin-top:4px;font-weight:400}
+.hm-ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none}.hm-ring div{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;color:#6c4df6}
+.hm-sb{display:flex;gap:10px;align-items:center;width:100%;margin:18px 0;background:#f4f2fd;border:0;border-radius:16px;padding:15px 16px;color:#8a86ad;font-size:15px;text-align:left;cursor:pointer;font-family:inherit}
+.hm-stats{display:flex;gap:10px;margin-bottom:18px}.hm-stats button{flex:1;border:0;border-radius:16px;padding:12px;font-size:12px;text-align:left;font-family:inherit}.hm-stats b{display:block;font-size:22px}
+.hm-go{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:linear-gradient(135deg,#6c4df6,#9b7bff);color:#fff;border-radius:22px;padding:20px;box-shadow:0 10px 24px rgba(108,77,246,.3);text-align:left;font-family:inherit;cursor:pointer}.hm-go b{font-size:19px;display:block}.hm-go small{opacity:.88;font-size:12.5px;display:block;margin-top:4px}.hm-go span{font-size:34px}
+.hm-h3{font-size:14px;margin:22px 0 10px;color:#534ab7}.hm-g{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.hm-g button{border:0;border-radius:14px;padding:11px 10px 12px;font-size:12px;line-height:1.3;font-weight:600;text-align:left;font-family:inherit;cursor:pointer}.hm-g small{display:block;font-weight:400;opacity:.75;margin-top:3px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:#fff;border-top:1px solid #ece9fb;display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(80,60,160,.08)}
+.nav button{flex:1;border:0;background:transparent;font-family:inherit;font-size:11px;color:#9a97bd;cursor:pointer;padding:2px 0}.nav i{display:block;font-style:normal;font-size:21px}.nav .on{color:#6c4df6;font-weight:700}
+body{padding-bottom:96px!important}
+/* speaker */
+.irow{display:flex;gap:8px;align-items:stretch}
+.irow input{flex:1;min-width:0;width:auto}
+.spk{flex:0 0 54px;border:2px solid #e6e3f7;background:#fff;border-radius:14px;font-size:21px;cursor:pointer;padding:0}
+.spk.on{background:#6c4df6;border-color:#6c4df6;filter:none}
+.spk:active{transform:scale(.95)}
+.qrow{display:flex;gap:8px;margin:0 0 14px}
+.spk-q{flex:1;min-width:0;padding:11px 14px;font-size:15px;text-align:left;color:#3b2fa0}
+.spk-s{flex:0 0 auto;padding:11px 14px;font-size:15px;color:#3b2fa0}
+/* length hint */
+.lenline{margin:6px 2px 0;font-size:16px;letter-spacing:3px;color:#8b88a8;line-height:1.5;word-break:break-all}
+.lenline small{letter-spacing:0;font-size:12px;margin-left:6px;color:#a9a6c4}
+.lgap{display:inline-block;width:14px}
+/* label popup */
+.lblov{position:fixed;inset:0;background:rgba(25,22,48,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 12px 40px;-webkit-overflow-scrolling:touch}
+
+.cs-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;padding-right:40px;flex-wrap:wrap}.cs-lang{display:flex;gap:8px;margin:0 0 10px}.cs-lang button{flex:1;border:3px solid #2a2233;background:#fff;color:#2a2233;font:inherit;font-size:14px;font-weight:700;padding:7px 4px;cursor:pointer;box-shadow:3px 3px 0 #2a2233}.cs-lang button.on{background:#ffd166;transform:translate(1px,1px);box-shadow:2px 2px 0 #2a2233}
+.cs-top b{font-size:16px;color:#fff}.cs-top span{font-size:12px;color:#cfc9ee}
+.cs-stage{position:relative;border:4px solid #2a2233;box-shadow:4px 4px 0 #2a2233;background:#d4e9e6;line-height:0}
+.cs-stage canvas{width:100%;height:auto;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.cs-hit{position:absolute;left:52%;top:14%;width:32%;height:50%;background:transparent;border:0;cursor:pointer;padding:0}
+.cs-tap{position:absolute;left:64%;top:2%;background:#fff;border:3px solid #2a2233;padding:3px 7px;font-size:12px;font-weight:700;line-height:1.3;pointer-events:none;animation:cstap 1s steps(2) infinite}
+@keyframes cstap{50%{transform:translateY(-4px)}}
+.cs-ctl{display:flex;margin:12px 0 10px}
+.cs-card{border:3px solid #2a2233;box-shadow:3px 3px 0 #2a2233;background:#fff;margin:0 3px 12px 0}
+.cs-card .cs-h{display:flex;justify-content:space-between;align-items:center;background:var(--c);padding:6px 10px;font-weight:700;border-bottom:3px solid #2a2233}
+.cs-card .cs-b{padding:8px 12px;font-size:15px;line-height:1.6}.cs-card .cs-b p{margin:0}.cs-card .cs-b ul{margin:0;padding-left:18px}
+.cs-bnf{margin-top:8px;width:100%;border:3px solid #2a2233;box-shadow:3px 3px 0 #2a2233;background:#c9b8ff;font-weight:700;padding:8px;font-size:15px;font-family:inherit}.cs-bnf:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2233}.cs-bnf0{margin-top:6px;font-size:12px;color:#8a8499}
+.bnf-src{display:inline-block;background:#7bd389;border:2px solid #2a2233;padding:3px 8px;font-size:13px;font-weight:700;margin:0 0 8px}.bnf h3{margin:4px 0 10px;color:#fff;padding-right:44px}.bnf-main{background:#fff7c2;border:3px solid #2a2233;padding:8px 10px;margin-bottom:10px;font-weight:700}.bnf-t{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}.bnf-t th{background:#8ecbff;border:2px solid #2a2233;padding:6px;text-align:left}.bnf-t td{border:2px solid #2a2233;padding:6px;vertical-align:top;background:#fff}.bnf-t tr:nth-child(even) td{background:#f4f0ff}
+.cs-card.on{background:#fff7c2;transform:translate(-1px,-1px)}
+.cs-say{border:3px solid #2a2233;background:#fff;font-size:15px;padding:2px 8px;cursor:pointer;box-shadow:2px 2px 0 #2a2233}
+.lblbox{width:100%;max-width:460px;position:relative}
+.lblx{position:absolute;right:-2px;top:-2px;z-index:2;border:0;background:#fff;color:#23213a;border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.lbl{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3);color:#23213a;font-size:14px;line-height:1.45}
+.lbl-top{background:var(--a);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.lbl-top b{display:block;font-size:17px;letter-spacing:.6px}
+.lbl-top span{font-size:12px;opacity:.9}
+.lbl-rx{font:800 26px Georgia,serif;opacity:.9;padding-right:30px}
+.lbl-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:14px 18px;background:var(--b);font-size:12.5px;border-bottom:2px dashed rgba(0,0,0,.12)}
+.lbl-meta small{display:block;color:#7a7794;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase}
+.lbl-meta b{font-size:13px}
+.lbl-name{padding:18px 18px 8px;text-align:center}
+.lbl-name .bn{font:800 28px/1.15 -apple-system,"Segoe UI",sans-serif;letter-spacing:.5px;color:var(--a)}
+.lbl-name .gn{font-size:16px;font-weight:700;margin-top:2px}
+.lbl-name .st{display:inline-block;margin-top:8px;background:#23213a;color:#fff;border-radius:999px;padding:4px 14px;font-weight:800;font-size:15px;letter-spacing:.4px}
+.lbl-sig{margin:10px 18px;padding:14px 16px;border-radius:14px;background:var(--b);border-left:6px solid var(--a)}
+.lbl-sig .en{font-weight:800;font-size:17px;line-height:1.35}
+.lbl-sig .zh{font-size:16px;margin-top:4px;font-weight:600}
+.lbl-warn{margin:10px 18px;padding:11px 14px;border-radius:12px;background:#fff3d6;border:1.5px solid #f4c04a;color:#6e4700;font-weight:700;font-size:13.5px}
+.lbl-warn .zh{font-weight:600;margin-top:2px}
+.lbl-c{list-style:none;margin:12px 18px 6px;padding:0}
+.lbl-c li{padding:8px 0 8px 22px;position:relative;border-top:1px solid #efecff}
+.lbl-c li:first-child{border-top:0}
+.lbl-c li:before{content:"●";position:absolute;left:2px;top:9px;color:var(--a);font-size:11px}
+.lbl-c .en{display:block;font-weight:600;font-size:13.5px}
+.lbl-c .zh{display:block;color:#5d5a78;font-size:13px}
+.lbl-foot{margin-top:8px;padding:11px 18px;background:#f6f4ff;font-size:11px;color:#7a7794;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lbl-foot b{color:#23213a}
+.lblnote{margin:12px 2px 0;font-size:12.5px;color:#fff}
+.lblnote span{display:inline-block;background:rgba(255,255,255,.18);border-radius:8px;padding:3px 9px;margin:0 6px 6px 0}
+.lblnote .hr{background:#e04b5a}
+.lblnote p{margin:4px 0 0;opacity:.9}
+@media (max-width:480px){body{padding:14px 12px 80px}.panel{padding:16px;border-radius:18px}}
+
+/* ---- iPhone Pro (402×874) layout & no-surprise wrapping ---- */
+.nw{white-space:nowrap}.lbl-meta .nw{display:block}
+body{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-top:max(20px,env(safe-area-inset-top));line-break:strict;overflow-wrap:break-word;text-wrap:pretty}
+h1,h2,h3,h4,.sub,.note,.chap b,.chip,.lbl-sig .en,.lbl-sig .zh,.cs-h,.bnf-main{text-wrap:balance}
+.tabs button,.nav button,.tag,.tbl th,.btn,.cs-lang button,.srchbar span,.meta span,.hm-stats button,.chap span,.chip small,.bnf-src,.lbl-meta small{white-space:nowrap}
+.meta{gap:10px}.meta b{min-width:0}.meta span{flex:none}
+.srchbar span{overflow:hidden;text-overflow:ellipsis}
+.tbl td:nth-child(n+3){white-space:nowrap}.tbl td:nth-child(1),.tbl td:nth-child(2){min-width:128px}
+.tbl td:nth-child(1) span,.tbl td:nth-child(2) span{display:inline-block}
+.chap b{overflow-wrap:normal;word-break:normal;hyphens:none}
+.lblov{padding-top:max(20px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(40px,env(safe-area-inset-bottom))}
+.gl .gr,.bnf td,.bnf th,.cs-card p,.cs-card li{text-wrap:pretty}
+@media (max-width:440px){
+ .panel{padding:18px 16px}
+ .chapters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .chap{padding:12px}.chap b{font-size:14px}
+ .hm-stats{gap:8px}.hm-stats button{padding:10px}
+ .cs-top{padding-right:44px}
+}
+
+.bnf-srcrow{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.bnf-srcrow .bnf-src{flex:1;min-width:0;margin:0;white-space:normal;line-height:1.35}
+.bnf-lks{display:flex;gap:8px;flex:none}
+.pxlk{position:relative;display:block;width:46px;height:46px;background:#ffd23f;border:3px solid #2a2233;box-shadow:3px 3px 0 #2a2233;image-rendering:pixelated;-webkit-tap-highlight-color:transparent;text-decoration:none}
+.pxlk svg{display:block;width:100%;height:100%;shape-rendering:crispEdges;overflow:hidden}
+.pxlk:active{transform:translate(3px,3px);box-shadow:0 0 0 #2a2233;background:#ffe27a}
+.pxlk .ar{animation:pxhop 1.6s steps(1,end) infinite}
+.pxlk .sp{animation:pxblink 1.2s steps(1,end) infinite}
+.pxlk .bx{animation:pxbox 1.6s steps(1,end) infinite}
+.pxlk:active .ar{animation:pxgo .4s steps(1,end) 1}
+@keyframes pxhop{0%,60%{transform:translate(0,0)}68%{transform:translate(1px,-1px)}76%{transform:translate(2px,-2px)}84%{transform:translate(1px,-1px)}92%,100%{transform:translate(0,0)}}
+@keyframes pxbox{0%,66%{transform:translate(0,0)}74%{transform:translate(0,1px)}82%,100%{transform:translate(0,0)}}
+@keyframes pxblink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes pxgo{0%{transform:translate(0,0)}25%{transform:translate(3px,-3px)}50%{transform:translate(7px,-7px)}51%{transform:translate(-7px,7px)}75%{transform:translate(-3px,3px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){.pxlk .ar,.pxlk .sp,.pxlk .bx{animation:none}}
+
+/* ai tutor */
+.ai-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.ai-hd b{display:block;font-size:19px}.ai-hd small{color:var(--mute);font-size:12.5px}
+.ai-cfg{background:#faf9ff;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.ai-cfg label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.ai-cfg input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:2px solid var(--line);outline:0}.ai-cfg input:focus{border-color:var(--brand)}.ai-cfg a{color:var(--brand)}
+.ai-ctx{display:flex;align-items:center;gap:4px;background:#efecff;color:#3c3489;border-radius:12px;padding:8px 6px 8px 12px;font-size:14px;margin-bottom:12px}.ai-ctx button{margin-left:auto;border:0;background:transparent;font-size:15px;cursor:pointer;color:#534ab7;width:36px;height:30px}
+.ai-log{display:flex;flex-direction:column;gap:10px;min-height:180px;margin-bottom:12px}
+.ai-m{max-width:90%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.ai-m.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:6px}
+.ai-m.bot{align-self:flex-start;background:#f4f2ff;border-bottom-left-radius:6px}
+.ai-m p{margin:0 0 6px}.ai-m p:last-child{margin-bottom:0}.ai-m li{margin:2px 0 2px 20px}.ai-m li.ol{list-style:none;margin-left:2px}.ai-m h4{margin:8px 0 4px;font-size:15px;color:#3c3489}.ai-m code{background:#e7e3ff;border-radius:6px;padding:0 5px}.ai-m hr{border:0;border-top:1px solid #dcd7f5;margin:8px 0}
+.ai-dots{color:var(--mute)}.ai-empty{color:var(--mute);text-align:center;padding:26px 8px;line-height:1.8}.ai-empty small{font-size:12.5px}
+.ai-q{margin:0 0 10px}
+.ai-in{position:sticky;bottom:84px;display:flex;gap:8px;background:#fff;padding:6px 0;z-index:5}
+.ai-in textarea{flex:1;min-width:0;font:inherit;font-size:16px;line-height:1.4;padding:12px 14px;border-radius:16px;border:2px solid var(--line);resize:none;outline:0;max-height:140px}.ai-in textarea:focus{border-color:var(--brand)}
+.ai-in .btn{padding:0 18px;font-size:18px;min-width:56px}
+.nav button{min-width:0}
+.ai-mode{display:flex;gap:6px;background:#ece9fb;border-radius:14px;padding:4px;margin:0 0 12px}.ai-mode button{flex:1;border:0;background:transparent;border-radius:10px;padding:9px 6px;font:inherit;font-weight:700;color:var(--mute);cursor:pointer;min-height:40px}.ai-mode button.on{background:#fff;color:var(--brand);box-shadow:0 2px 8px rgba(80,60,160,.12)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💊 Fun Fun 配藥員</h1>
+  <p class="sub"><span class="nw">睇圖 → 打 Brand / Generic / Strength</span><br><span class="nw">資料來源：Common Drug List</span></p>
+  <button class="srchbar" id="srchbtn" type="button">🔍 <span>搜尋 Brand / Generic name …</span></button>
+  <div class="tabs" id="tabs">
+    <button data-t="quiz" class="on">出題</button>
+    <button data-t="table">表格對比</button>
+    <button data-t="prog">進度</button>
+  </div>
+  <div id="scope"></div>
+  <div id="view"></div>
+  <div class="panel" id="about" style="font-size:13px;color:var(--mute)">
+    <div class="row" style="margin-bottom:10px"><button class="chip" id="inst" hidden>📲 安裝到手機</button><button class="chip" id="how">📱 點樣加入主畫面？</button></div>
+    <div id="howtxt" hidden style="margin-bottom:10px;line-height:1.7"><b>iPhone（Safari）</b>：㩒底部分享掣 → 加入主畫面。<br><b>Android（Chrome）</b>：㩒右上角 ⋮ → 安裝應用程式 / 加到主畫面。<br>加入後可離線使用。相片同進度只儲存喺你自己部手機。</div>
+    <div style="line-height:1.7"><b>AI 導師</b>：「📴 離線 AI」唔使上網、唔使 key；「🌐 DeepSeek」要上網同你自己嘅 API key（只儲喺呢部機）。AI 回覆可能有錯，只可作學習參考。<br><b>免責聲明</b>：本 app 只供學習用途。藥物資料來自「Common Drug List」，並非醫院管理局（HA）官方藥物名單，亦可能有錯漏或過時。藥盒同藥丸圖為示意圖，並非真實外觀。請勿用作配藥、核對藥物或臨床決定，一切以藥物標籤、處方同專業人員為準。</div>
+  </div>
+</div>
+<div class="nav" id="nav"><button data-n="home" class="on"><i>🏠</i>主頁</button><button data-n="search"><i>🔍</i>搜尋</button><button data-n="ai"><i>🤖</i>AI 導師</button><button data-n="table"><i>📊</i>對比</button><button data-n="prog"><i>📈</i>進度</button></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function slev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){let c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function fuzzyEq(a,b){a=norm(a);b=norm(b);if(!a||!b)return false;if(a===b)return true;const t=b.length>=9?2:b.length>=5?1:0;return slev(a,b)<=t}
+const SALT=/\b(hcl|hydrochloride|ca|calcium|sodium|na|sulphate|sulfate|maleate|besilate|besylate|tartrate|succinate|mesylate|phosphate|acetate|citrate|bromide|potassium|k)\b/g;
+const gtoks=x=>(x||'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/\d+(\.\d+)?\s*(mg|mcg|ug|g|ml|iu|%)(?![a-z])/g,' ').replace(SALT,' ').split(/[,\/+&;]|\band\b|\bwith\b/).map(norm).filter(Boolean);
+function genOK(inp,ans){const A=gtoks(ans);let U=gtoks(inp);if(A.length>1)U=U.concat(gtoks((inp||'').replace(/\s+/g,',')));if(!U.length||!A.length)return false;return A.every(a=>U.some(u=>fuzzyEq(u,a)))}
+const STOP=new Set(['drugs','drug','used','in','and','agents','agent','of','for','the','other','preparations','preparation','with','to','acting','on','affecting','refere','refer','anti','system','systems','related','disorders','conditions','treatment']);
+const secName=x=>(x||'').replace(/^[\d.]+\s*/,'').replace(/\(.*?\)/g,' ').replace(/:-/g,' ').trim();
+const ctoks=x=>(x||'').toLowerCase().split(/[^a-z0-9]+/).filter(t=>t&&!STOP.has(t));
+const stem=t=>t.replace(/(ings|ing|ers|er|ics|ic|ies|es|s)$/,'');
+function tokMatch(u,a){u=stem(u);a=stem(a);if(fuzzyEq(u,a))return true;return u.length>=4&&a.length>=4&&(a.startsWith(u)||u.startsWith(a))}
+function clsOK(inp,sec){const u=(inp||'').trim();if(!u)return false;const num=(sec||'').match(/^[\d.]+/);if(num&&u.replace(/\.$/,'')===num[0].replace(/\.$/,''))return true;const A=ctoks(secName(sec)),U=ctoks(u);if(!A.length)return norm(u)===norm(secName(sec));if(!U.length)return false;const hit=A.filter(a=>U.some(t=>tokMatch(t,a))).length;return hit>=Math.ceil(A.length*0.5)}
+function brandCands(d){const s=[];[d.cm,d.br].forEach(x=>{if(!x)return;s.push(x);x.split(/[\/,]/).forEach(y=>{y=y.trim();if(y)s.push(y)})});return [...new Set(s)]}
+function brandOK(inp,d){return brandCands(d).some(c=>fuzzyEq(inp,c))}
+function strOK(inp,ans){const a=(ans||'').toLowerCase().replace(/\s+/g,''),u=(inp||'').toLowerCase().replace(/\s+/g,'');if(!u)return false;if(a===u)return true;if(/[a-z%]/.test(u))return false;return a.replace(/[a-z%]/g,'')===u}
+const HLV=['','★ 星星，每個字母一格','加元音 a e i o u 嘅位置','再加每隻字嘅第一個字母','顯示答案，打返出嚟就過關'];
+function mask(s,lv,type){s=s||'';if(lv<=0)return '';if(lv>=4)return s;
+  return s.replace(/[A-Za-z0-9]+/g,w=>[...w].map((c,i)=>{if(lv>=3&&i===0)return c;if(lv>=2&&/[aeiou]/i.test(c))return c;return '★'}).join(''))}
+function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
+const store={get(){try{return JSON.parse(localStorage.getItem('drugapp.v1'))||{stat:{},review:[]}}catch(e){return {stat:{},review:[]}}},set(v){try{localStorage.setItem('drugapp.v1',JSON.stringify(v))}catch(e){}}};
+let S=store.get();
+
+/* ---------- photos (IndexedDB, this browser only) ---------- */
+const PH={db:null,ok:false,cache:{},
+ open(){return new Promise(res=>{try{const r=indexedDB.open('drugphotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{PH.db=r.result;PH.ok=true;res(true)};r.onerror=()=>res(false);r.onblocked=()=>res(false)}catch(e){res(false)}})},
+ loadAll(){return new Promise(res=>{if(!PH.db)return res();try{const rq=PH.db.transaction('p').objectStore('p').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){PH.cache[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>res()}catch(e){res()}})},
+ put(k,v){PH.cache[k]=v;try{PH.db&&PH.db.transaction('p','readwrite').objectStore('p').put(v,k)}catch(e){}},
+ del(k){delete PH.cache[k];try{PH.db&&PH.db.transaction('p','readwrite').objectStore('p').delete(k)}catch(e){}}};
+const pk=(d,t)=>norm(d.cm)+'_'+norm(d.dose)+'_'+t;
+function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=720,k=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.75))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+const gq=q=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q);
+const genClean=g=>(g||'').replace(/\s*\d+(\.\d+)?\s*(mg|mcg|ug|g|ml|iu|%)(?![a-z])/gi,'').replace(/[,\/]/g,' ').trim();
+const boxQ=(d,quiz)=>gq((quiz&&shownKind(d)==='gen'?[genClean(d.gen),d.form,'box']:quiz?[d.cm,d.form,'box Hong Kong']:[d.cm,d.dose,d.form,'box Hong Kong']).filter(Boolean).join(' '));
+const pillQ=(d,quiz)=>gq((quiz&&shownKind(d)==='gen'?[genClean(d.gen),d.form,'pill identification']:quiz?[d.cm,d.form,'pill identification']:[d.cm,d.gen,d.dose,d.form,'pill identification']).filter(Boolean).join(' '));
+function stageHTML(d,reveal){
+  const b=PH.cache[pk(d,'box')],p=PH.cache[pk(d,'pill')];
+  if(!b&&!p)return scene(d,reveal);
+  const cell=(src,lab,t)=>src?`<figure class="ph"><img src="${src}" alt="${lab}"><button class="x" data-del="${t}" aria-label="刪除${lab}相">✕</button><figcaption>${lab}</figcaption></figure>`:`<div class="empty-ph">未有${lab}相</div>`;
+  return `<div class="phgrid">${cell(b,'藥盒','box')}${cell(p,'藥丸','pill')}</div>`}
+function upRow(d){
+  const hb=!!PH.cache[pk(d,'box')],hp=!!PH.cache[pk(d,'pill')];
+  return `<div class="eg" style="margin:-4px 0 14px"><label class="chip">📷 ${hb?'換':'上載'}藥盒相<input type="file" accept="image/*" data-t="box" hidden></label><label class="chip">💊 ${hp?'換':'上載'}藥丸相<input type="file" accept="image/*" data-t="pill" hidden></label><a class="chip" target="_blank" rel="noopener" href="${boxQ(d,true)}">🔎 搵藥盒相</a><a class="chip" target="_blank" rel="noopener" href="${pillQ(d,true)}">🔎 搵藥丸相</a></div>`}
+function wirePhotos(d){
+  const again=()=>{if(!st.checked)keepInputs();renderQuiz()};
+  document.querySelectorAll('#view input[type=file]').forEach(i=>i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;try{PH.put(pk(d,i.dataset.t),await shrink(f))}catch(e){}again()});
+  document.querySelectorAll('#view .ph .x').forEach(b=>b.onclick=()=>{PH.del(pk(d,b.dataset.del));again()})}
+/* ---------- chapters ---------- */
+const PAL=[['#e7f5ff','#2b7fb8'],['#ffe9ec','#d6455d'],['#e8f8ee','#1f9d6b'],['#fff3dc','#c98a00'],['#efe9ff','#6c4df6'],['#e4f7f7','#1a8f93'],['#fde8f6','#c2398f'],['#f1f5dc','#7d9a16'],['#e9eefc','#3c5bd0'],['#fff0e3','#d2691e'],['#eaf3e2','#4a8a2a'],['#f4e8f8','#8d3fb3'],['#e2f2fb','#1f78a8'],['#fbeee9','#c45a3a']];
+let D=[],CHAPS=[],SECS={};
+/* ---------- dosage form + label ---------- */
+let LB={};
+const SPK=typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+function speakText(t,id){t=(t||'').replace(/\(.*?\)/g,' ');
+  if(id==='dose')t=t.replace(/(\d)\s*mcg/gi,'$1 micrograms').replace(/(\d)\s*ug/gi,'$1 micrograms').replace(/(\d)\s*mg/gi,'$1 milligrams').replace(/(\d)\s*ml/gi,'$1 millilitres').replace(/(\d)\s*iu/gi,'$1 international units').replace(/%/g,' percent').replace(/\//g,' slash ').replace(/\+/g,' plus ');
+  return t.replace(/[,;]/g,', ').replace(/\s+/g,' ').trim()}
+let _spkBtn=null;
+function say(btn){if(!SPK)return;const ss=window.speechSynthesis;
+  if(_spkBtn&&_spkBtn===btn&&ss.speaking){ss.cancel();return}
+  ss.cancel();const u=new SpeechSynthesisUtterance(speakText(btn.dataset.say,btn.dataset.t));u.lang='en-GB';u.rate=parseFloat(btn.dataset.rate)||0.8;
+  try{const vs=ss.getVoices().filter(v=>/^en[-_]/i.test(v.lang));const v=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs[0];if(v)u.voice=v}catch(e){}
+  _spkBtn=btn;btn.classList.add('on');const off=()=>btn.classList.remove('on');u.onend=u.onerror=off;ss.speak(u)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.spk');if(b){e.preventDefault();say(b)}});
+const LENL={pill:'💊💊💊',x:'XXXX',star:'****',off:'關'},LENN=['pill','x','star','off'];
+function lenl(val,type,id){return '';if(st.len==='off'||id==='cls'||id==='form'||st.checked)return '';const sym={pill:'💊',x:'X',star:'*'}[st.len],v=(val||'').trim();if(!v)return '';
+  const n=v.replace(/\s+/g,'').length;return `<div class="lenline">${v.split(/\s+/).map(w=>sym.repeat([...w].length)).join('<span class="lgap"></span>')}<small>（${n}）</small></div>`}
+const INJ=/^(amp|ampoule|ampule|polyamp|vial|inj|injection|injections|針|針劑|注射)s?$/;
+const FORMS={
+ tab:['Tablet (tab)',/^(sr|xl|mr|er|cr|ec)?(tab|tabs|tablet|tablets|片|錠|藥片|藥丸)$/],
+ sltab:['Sublingual tablet (SL tab)',/^(sltab|sltablet|sublingualtab|sublingualtablet|sublingual|sl|舌下片|舌下)s?$/],
+ cap:['Capsule (cap)',/^(cap|caps|capsule|capsules|膠囊)$/],
+ amp:['Ampoule (amp)',INJ],vial:['Vial',INJ],inj:['Injection (inj)',INJ],
+ vac:['Vaccine (vac)',/^(vac|vaccine|inj|injection|針|疫苗)$/],
+ syrup:['Syrup (syr)',/^(syr|syrup|syrups|糖漿)$/],susp:['Suspension (susp)',/^(susp|suspension|混懸液)$/],
+ sol:['Solution (sol)',/^(sol|soln|solution|liquid|水劑|溶液)$/],drops:['Drops (eye / ear / nasal)',/^(eyedrops?|eardrops?|nasaldrops?|drops?|眼藥水|滴劑)$/],
+ cream:['Cream',/^(cream|creams|乳膏|藥膏)$/],oint:['Ointment (oint)',/^(oint|ointment|軟膏)$/],gel:['Gel',/^(gel|gelly|jelly|凝膠)$/],
+ supp:['Suppository (supp)',/^(supp|suppository|suppositories|栓劑)$/],pessary:['Pessary',/^(pessary|pessaries|陰道栓)$/],
+ spray:['Spray',/^(spray|sprays|nasalspray)$/],patch:['Patch',/^(patch|patches|貼|藥貼)$/],
+ inhaler:['Inhaler',/^(inhaler|mdi|puffer|turbuhaler|accuhaler|吸入器)$/],loz:['Lozenge',/^(lozenge|lozenges|loz|含片)$/],
+ powder:['Powder / Granules',/^(powder|granule|granules|sachet|powdersachet)$/],lotion:['Lotion',/^(lotion|洗劑)$/]};
+function formKey(d){const f=(d.form||'').trim().toLowerCase();if(!f)return null;
+  if(/^sl\s*tab|sublingual/.test(f))return 'sltab';
+  if(/^(sr |xl |mr |chew |vag )?tab|^drag|^mtagb/.test(f))return 'tab';
+  if(/^cap/.test(f))return 'cap';if(/^amp|^polyamp/.test(f))return 'amp';if(/^vial/.test(f))return 'vial';
+  if(/^inj/.test(f))return 'inj';if(/^vac/.test(f))return 'vac';if(/^syr/.test(f))return 'syrup';if(/^susp/.test(f))return 'susp';
+  if(/^(sol|liquid)/.test(f))return 'sol';if(/drop/.test(f))return 'drops';if(/^cream/.test(f))return 'cream';
+  if(/oint/.test(f))return 'oint';if(/^gel/.test(f))return 'gel';if(/^supp/.test(f))return 'supp';if(/^pessary/.test(f))return 'pessary';
+  if(/spray/.test(f))return 'spray';if(/^patch/.test(f))return 'patch';if(/haler/.test(f))return 'inhaler';
+  if(/^lozenge/.test(f))return 'loz';if(/^(powder|granule)/.test(f))return 'powder';if(/^lotion/.test(f))return 'lotion';return null}
+const formName=d=>{const k=formKey(d);return k?FORMS[k][0]:''};
+function formOK(inp,d){const k=formKey(d);if(!k)return false;return FORMS[k][1].test((inp||'').toLowerCase().replace(/[^a-z一-鿿]/g,''))}
+function item0(){return '<circle r="25" fill="#f1f0f7" stroke="#b9b6cf" stroke-width="2" stroke-dasharray="5 4"/><text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#a9a6c4" font-family="sans-serif">?</text>'}
+const PAT=[['CHAN TAI MAN','陳大文'],['LEE SIU MING','李小明'],['WONG MEI LING','黃美玲'],['LAM KA WING','林家榮'],['CHEUNG YUK FAN','張玉芬'],['HO CHI KEUNG','何志強'],['NG SAU LAN','吳秀蘭'],['TSANG KWOK LEUNG','曾國良']];
+const DOC=[['Dr. LEUNG HOI YAN','梁凱欣醫生'],['Dr. NG KA KIT','吳家傑醫生'],['Dr. TSANG WING SZE','曾詠詩醫生'],['Dr. CHOW MAN KIT','周文傑醫生']];
+function labelHTML(d){
+  const L=LB[d.id];if(!L)return '';const col=cc(d.ch),a=col[1]||'#6c4df6',b=col[0]||'#f3f1ff';
+  const h=hash(String(d.id)+'p'),p=PAT[h%PAT.length],dr=DOC[(h>>3)%DOC.length],fk=formKey(d);
+  const fn=fk?FORMS[fk][0].replace(/\s*\(.*\)/,'').toUpperCase():'';
+  const gen=(d.gen||'').replace(/\s*\d+(\.\d+)?\s*(mg|mcg|ug|g|ml|iu|%)(?![a-z])/gi,'').trim()||d.gen;
+  const dt=new Date().toLocaleDateString('en-GB');
+  return `<div class="lbl" style="--a:${a};--b:${b}">
+  <div class="lbl-top"><div><b>SAMPLE PHARMACY</b><span>範例藥房 · 示範標籤，僅供學習</span></div><div class="lbl-rx">℞</div></div>
+  <div class="lbl-meta">
+    <div><small>Patient 病人</small><b>${esc(p[0])}</b> <span class="nw">${esc(p[1])}</span></div>
+    <div><small>Doctor 醫生</small><b>${esc(dr[0])}</b> <span class="nw">${esc(dr[1])}</span></div>
+    <div><small>Date 日期</small><b>${dt}</b></div>
+    <div><small>Batch 批號 / Exp</small><b>XXXXXX</b> / XX-XXXX</div>
+    ${L.q?`<div style="grid-column:1/3"><small>Quantity 數量</small><b>${esc(L.q)}</b></div>`:''}
+  </div>
+  <div class="lbl-name"><div class="bn">${esc((d.cm||d.br||'').toUpperCase())}</div><div class="gn">(${esc(gen)})</div><div class="st">${esc(d.dose||'')}${fn?' '+esc(fn):''}</div></div>
+  <div class="lbl-sig"><div class="en">${esc(L.se)}</div><div class="zh">${esc(L.sz)}</div></div>
+  ${L.we?`<div class="lbl-warn">⚠ ${esc(L.we)}<div class="zh">${esc(L.wz)}</div></div>`:''}
+  <ul class="lbl-c">${(L.c||[]).map(x=>`<li><span class="en">${esc(x[0])}</span><span class="zh">${esc(x[1])}</span></li>`).join('')}</ul>
+  <div class="lbl-foot"><span><b>KEEP OUT OF REACH OF CHILDREN</b> 請放置於小童不能觸及的地方</span><span>FOR STUDY ONLY 僅供學習</span></div></div>`}
+function openLabel(d){
+  const L=LB[d.id];if(!L)return;closeLabel();
+  const ov=document.createElement('div');ov.className='lblov';ov.id='lblov';
+  ov.innerHTML=`<div class="lblbox"><button class="lblx" id="lblx" aria-label="關閉">✕</button>${labelHTML(d)}
+  <div class="lblnote">${L.v?'':'<span>🤖 AI 草稿 · 待核實</span>'}${L.hr?'<span class="hr">⚠ 高風險藥 · 優先核實</span>':''}${L.n?`<p>📝 ${esc(L.n)}</p>`:''}</div>
+  <div class="row" style="margin-top:14px"><button class="btn big" id="lblgo" style="flex:1">${st.checked?'繼續':'關閉'}</button></div></div>`;
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  ov.addEventListener('click',e=>{if(e.target===ov)closeLabel()});$('#lblx').onclick=$('#lblgo').onclick=()=>{closeLabel();afterLabel(d)};
+  document.addEventListener('keydown',lblKey);ov.scrollTop=0;setTimeout(()=>{try{$('#lblgo').focus({preventScroll:true})}catch(e){}ov.scrollTop=0},30)}
+
+/* counselling pharmacy scene (pixel art) */
+let BNF={},CS={},_csLang='zh',_csRaf=0,_csTalk=false,_csAct=-1,_csTimers=[];
+const hasCs=d=>!!CS[d.id];
+function offBox(d){const o=OFFL&&OFFL[d.id];if(!o)return '';return `<div>Off-label：${o.length?esc(o.join(' · ')):'已檢視：未有常見 off-label 用途'}</div>`}
+function afterMoa(d){if(st.checked&&st.cs&&hasCs(d)&&!$('#srchov'))openCounsel(d)}
+function csT(){return _csLang==='en'?{top:'Pharmacy',hint:'Tap the pharmacist or 🔊 to listen',tap:'Tap me 👆',go:'🗣 Pharmacist explains',stop:'⏹ Stop',next:'Next',close:'Close',ai:'🤖 AI draft · for study only; follow your doctor and pharmacist',t:['Purpose','How to take','Side effects','What to avoid'],hi:'Hello! ',bye:' Please ask me if you have any questions.'}:{top:'藥房',hint:'撳配藥員 / 撳 🔊 聽講解',tap:'撳我 👆',go:'🗣 配藥員講解',stop:'⏹ 停止',next:'下一步',close:'關閉',ai:'🤖 AI 草稿 · 只供學習，用藥以醫生藥劑師指示為準',t:['有咩用','點食','副作用','要避免'],hi:'你好！ ',bye:' 有問題隨時問我。'}}
+function gkey(d){return (d.gen||'').toLowerCase().replace(/\s+/g,' ').trim()}
+function fcls(d){const f=(d.form||'').toLowerCase();if(/eye/.test(f))return /oint/.test(f)?'eyeo':'eye';if(/ear/.test(f))return'ear';if(/nasal/.test(f))return'nas';if(/supp|rectal|tube/.test(f))return'pr';if(/pessary|vag/.test(f))return'pv';if(/inj|jection|amp|vial/.test(f))return'inj';if(/haler|inhal|neb/.test(f))return'inh';if(/vac/.test(f))return'vac';if(/%/.test(d.dose||''))return'top';if(/cream|oint|gel|lotion|shampoo|paint|patch/.test(f))return'top';return'oral'}
+function bm(d){const B=BNF[gkey(d)];if(!B)return null;return (B.mf&&B.mf[fcls(d)])||B.m}
+function spkFix(s,en){return en?s.replace(/(\d)\s*mg\b/g,'$1 milligrams').replace(/(\d)\s*(mcg|μg)\b/g,'$1 micrograms').replace(/(\d)\s*–\s*(\d)/g,'$1 to $2'):s.replace(/(\d)\s*mg\b/g,'$1毫克').replace(/(\d)\s*(mcg|μg)\b/g,'$1微克').replace(/(\d)\s*ml\b/gi,'$1毫升').replace(/(\d)\s*–\s*(\d)/g,'$1至$2')}
+function csSecs(d){const c=CS[d.id]||{s:[],a:[],se:[],ae:[]},L=LB[d.id]||{},T=csT();const gn=genClean(d.gen).split(/[,/]/)[0].trim(),en=_csLang==='en';
+  const cls=(d.sec||'').replace(/^[\d.]+\s*/,'').trim();
+  const col=['#8ecbff','#7bd389','#ffd166','#ff9f9f'],ic=['🎯','💊','⚠️','🚫'];
+  if(en){const BN={m:bm(d)};const how=((BN&&BN.m&&BN.m.e)||L.se||'Take as prescribed')+(L.we&&L.we!==L.se?'. '+L.we:'')+'.';
+    return [{ic:ic[0],t:T.t[0],col:col[0],txt:cls?`${gn} belongs to the drug group: ${cls}.`:gn,say:`This medicine is ${gn}.`+(cls?` It belongs to the drug group: ${cls}.`:'')},
+     {ic:ic[1],t:T.t[1],col:col[1],txt:how,say:'How to take it: '+how},
+     {ic:ic[2],t:T.t[2],col:col[2],list:c.se,say:'Common side effects are: '+c.se.join('; ')+'.'},
+     {ic:ic[3],t:T.t[3],col:col[3],list:c.ae,say:'Please note: '+c.ae.join('; ')+'.'}]}
+  const use=d.use?`呢隻藥係 ${gn}，用途係${d.use}。`:`呢隻藥係 ${gn}。`;
+  const BN={m:bm(d)};const how=((BN&&BN.m&&BN.m.z)||L.sz||'請按醫生處方服用')+(L.wz&&L.wz!==L.sz?`，${L.wz}`:'')+'。';
+  return [
+   {ic:ic[0],t:T.t[0],col:col[0],txt:d.use?d.use:'未有資料',say:use},
+   {ic:ic[1],t:T.t[1],col:col[1],txt:((BN&&BN.m&&BN.m.z)||L.sz||'按醫生處方服用')+(L.wz&&L.wz!==L.sz?'（'+L.wz+'）':''),say:'服用方法：'+how},
+   {ic:ic[2],t:T.t[2],col:col[2],list:c.s,say:'常見副作用有：'+c.s.join('；')+'。'},
+   {ic:ic[3],t:T.t[3],col:col[3],list:c.a,say:'請你注意：'+c.a.join('；')+'。'}]}
+function bnfBtn(d){const B=BNF[gkey(d)],en=_csLang==='en';if(B&&B.all&&B.all.length)return `<button class="cs-bnf" id="csbnf">📖 ${en?'All uses':'全部用法'}</button>`;return `<div class="cs-bnf0">${en?'All uses: no authoritative source found yet — follow the prescriber / product label':'全部用法：未搵到權威資料來源，請按處方或產品說明'}</div>`}
+
+const SALT2=/\b(hydrochloride|hcl|sodium|potassium|tartrate|succinate|maleate|mesylate|besylate|sulfate|sulphate|phosphate|acetate|citrate|calcium|magnesium|bromide|fumarate|dihydrate|monohydrate)\b/g;
+function pxIcon(){const P=(a,c)=>a.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w||1}" height="${h||1}" fill="${c}"/>`).join('');
+  return `<svg viewBox="0 0 12 12" aria-hidden="true"><g class="bx">${P([[1,3,4,1],[1,4,1,8],[1,11,9,1],[9,7,1,5]],'#2a2233')}</g><g class="ar">${P([[6,1,5,1],[10,2,1,5],[9,2],[8,3],[7,4],[6,5],[5,6]],'#e8433f')}${P([[10,1]],'#a8201c')}</g><g class="sp">${P([[2,0],[1,1],[3,1],[2,2]],'#fff')}</g></svg>`}
+function srcLinks(d,B){const s=(B.src||''),g=gkey(d),one=g.replace(SALT2,'').replace(/\s+/g,' ').trim(),w=/^[a-z]{4,}$/.test(one)?one:null,q=encodeURIComponent(one||g),L=[];
+  const gs=(site,t)=>'https://www.google.com/search?q='+encodeURIComponent('site:'+site+' '+(t||one||g));
+  if(/Drugs\.com/i.test(s))L.push(['Drugs.com',w?'https://www.drugs.com/dosage/'+w+'.html':gs('drugs.com/dosage')]);
+  if(/emc|SmPC/i.test(s))L.push(['emc',`https://www.medicines.org.uk/emc/search?q=${q}`]);
+  if(/NHS/i.test(s))L.push(['NHS',w?'https://www.nhs.uk/medicines/'+w+'/':gs('nhs.uk/medicines')]);
+  if(/MIMS/i.test(s))L.push(['MIMS HK',gs('mims.com/hongkong')]);
+  if(/Family Health|Department of Health/i.test(s))L.push(['衞生署',gs('fhs.gov.hk','Childhood immunisation programme Hong Kong')]);
+  if(/CDC/i.test(s))L.push(['CDC','https://www.cdc.gov/vaccines/hcp/imz-schedules/adult-age.html']);
+  if(/FDA/i.test(s))L.push(['FDA',`https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${q}`]);
+  return L}
+function srcBtns(d,B,en){return srcLinks(d,B).map(([n,u])=>`<a class="pxlk" href="${u}" target="_blank" rel="noopener noreferrer" aria-label="${en?'Open source website: ':'打開來源網站：'}${n}" title="${n}">${pxIcon()}</a>`).join('')}
+function openBnf(d){const B=BNF[gkey(d)];if(!B)return;const o=document.createElement('div');o.className='lblov';o.id='bnfov';const en=_csLang==='en';
+  o.innerHTML=`<div class="lblbox"><button class="lblx" id="bnfx" aria-label="Close">✕</button><div class="bnf"><h3>📖 ${esc(d.gen.length>40?d.gen.slice(0,39)+'…':d.gen)} · ${en?'All uses':'全部用法'}</h3><div class="bnf-srcrow"><div class="bnf-src">📚 ${en?'Source':'來源'}：${esc(B.src||'')}</div><div class="bnf-lks">${srcBtns(d,B,en)}</div></div>
+  <div class="bnf-main">⭐ ${en?'Most common':'最常用'}：${esc((M=>en?(M&&M.e)||'':(M&&M.z)||'')(bm(d)))}</div>
+  <table class="bnf-t"><tr><th>${en?'Indication':'適應症'}</th><th>${en?'Adult dose':'成人劑量'}</th></tr>${B.all.map(r=>`<tr><td><b>${esc(r.i)}</b>${r.z&&!en?`<br><small>${esc(r.z)}</small>`:''}</td><td>${esc(r.d)}</td></tr>`).join('')}</table>
+  <div class="moa-ai">${en?'Study aid only. Doses vary by patient; follow the prescriber.':'只供學習，實際劑量按醫生處方。'}</div>
+  <div class="row" style="margin-top:12px"><button class="btn big" id="bnfok" style="flex:1">${en?'Close':'關閉'}</button></div></div></div>`;
+  document.body.appendChild(o);const c=()=>o.remove();o.querySelector('#bnfx').onclick=c;o.querySelector('#bnfok').onclick=c;o.addEventListener('click',e=>{if(e.target===o)c()})}
+function closeCounsel(){const b=$('#bnfov');if(b)b.remove();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}cancelAnimationFrame(_csRaf);_csTimers.forEach(clearTimeout);_csTimers=[];_csTalk=false;const o=$('#csov');if(o)o.remove();if(!$('#lblov')&&!$('#moaov')&&!$('#srchov'))document.body.style.overflow='';document.removeEventListener('keydown',csKey)}
+function csKey(e){if(e.key==='Escape')closeCounsel()}
+function csSet(i,talk){_csAct=i;_csTalk=talk;document.querySelectorAll('.cs-card').forEach((c,k)=>c.classList.toggle('on',k===i));const b=$('#csall');if(b)b.textContent=talk?csT().stop:csT().go}
+function csSpeak(secs,from){try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}_csTimers.forEach(clearTimeout);_csTimers=[];
+  const idx=from<0?[0,1,2,3]:[from],T=csT(),en=_csLang==='en';
+  if(!SPK){let t=0;idx.forEach((i,n)=>{_csTimers.push(setTimeout(()=>csSet(i,true),t));t+=Math.max(2200,secs[i].say.length*(en?90:190))});_csTimers.push(setTimeout(()=>csSet(-1,false),t));return}
+  const ss=speechSynthesis;let v=null;try{const vs=ss.getVoices();v=en?(vs.find(x=>/en[-_]GB/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang))||null):(vs.find(x=>/zh[-_]HK|yue/i.test(x.lang))||vs.find(x=>/^zh/i.test(x.lang))||null)}catch(e){}
+  idx.forEach((i,n)=>{const u=new SpeechSynthesisUtterance(spkFix((from<0&&n===0?T.hi:'')+secs[i].say+(from<0&&n===3?T.bye:''),en));u.lang=en?'en-GB':'zh-HK';u.rate=.95;if(v)u.voice=v;
+    u.onstart=()=>csSet(i,true);u.onend=()=>{if(n===idx.length-1)csSet(-1,false)};u.onerror=()=>{if(n===idx.length-1)csSet(-1,false)};ss.speak(u)})}
+function openCounsel(d){
+  if(!CS[d.id])return;closeCounsel();const secs=csSecs(d),T=csT(),gn=genClean(d.gen).split(/[,/]/)[0].trim();
+  const ov=document.createElement('div');ov.className='lblov';ov.id='csov';
+  ov.innerHTML=`<div class="lblbox"><button class="lblx" id="csx" aria-label="Close">✕</button><div class="cs">
+  <div class="cs-top"><b>🏥 ${T.top} · ${esc(gn.length>22?gn.slice(0,21)+'…':gn)}</b><span>${T.hint}</span></div>
+  <div class="cs-lang"><button class="${_csLang==='zh'?'on':''}" data-l="zh">🇭🇰 中文配藥員</button><button class="${_csLang==='en'?'on':''}" data-l="en">🇬🇧 English Pharmacist</button></div>
+  <div class="cs-stage"><canvas id="cscv" width="160" height="100"></canvas><button class="cs-hit" id="cshit" aria-label="Pharmacist"></button><div class="cs-tap" id="cstap">${T.tap}</div></div>
+  <div class="cs-ctl"><button class="btn" id="csall" style="flex:1">${T.go}</button></div>
+  ${secs.map((s,i)=>`<div class="cs-card" style="--c:${s.col}"><div class="cs-h"><span>${s.ic} ${s.t}</span><button class="cs-say" data-i="${i}" aria-label="${s.t}">🔊</button></div><div class="cs-b">${s.list?'<ul>'+s.list.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':`<p>${esc(s.txt)}</p>`}${i===1?bnfBtn(d):''}</div></div>`).join('')}
+  <div class="moa-ai">${T.ai}</div>
+  <div class="row" style="margin-top:12px"><button class="btn big" id="csgo" style="flex:1">${st.checked?T.next:T.close}</button></div></div></div>`;
+  document.body.appendChild(ov);document.body.style.overflow='hidden';{const bb=ov.querySelector('#csbnf');if(bb)bb.onclick=()=>openBnf(d)}
+  ov.addEventListener('click',e=>{if(e.target===ov)closeCounsel()});$('#csx').onclick=$('#csgo').onclick=closeCounsel;document.addEventListener('keydown',csKey);
+  const toggle=()=>{if(_csTalk){try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}_csTimers.forEach(clearTimeout);csSet(-1,false)}else csSpeak(secs,-1)};
+  $('#csall').onclick=$('#cshit').onclick=toggle;
+  ov.querySelectorAll('.cs-lang button').forEach(b=>b.onclick=()=>{if(b.dataset.l===_csLang)return;_csLang=b.dataset.l;openCounsel(d);const o=$('#csov');if(o)o.scrollTop=0});
+  ov.querySelectorAll('.cs-say').forEach(b=>b.onclick=()=>csSpeak(secs,+b.dataset.i));
+  csScene($('#cscv'));ov.scrollTop=0}
+function csScene(cv){const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+  const K='#2a2233',P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)},B=(x,y,w,h,c)=>{P(x-1,y-1,w+2,h+2,K);P(x,y,w,h,c)};
+  const bg=document.createElement('canvas');bg.width=160;bg.height=100;const b=bg.getContext('2d');
+  const Q=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(x,y,w,h)};
+  Q(0,0,160,62,'#d4e9e6');for(let x=0;x<160;x+=2){Q(x,52+(x/2%2),1,1,'#c3ddd9');Q(x+1,50,1,1,'#c3ddd9')}
+  Q(0,44,160,18,'#a9d6cb');Q(0,44,160,2,'#fff');
+  for(let y=62;y<100;y+=8)for(let x=0;x<160;x+=8)Q(x,y,8,8,((x+y)/8)%2?'#e8dcc2':'#d6c7a6');
+  const cols=['#e86a5a','#5aa9e8','#f2c14e','#7bd389','#b58ae8','#f08ab4'];
+  [[8,22],[8,40]].forEach(([sx,sy],r)=>{Q(sx-2,sy,58,2,'#8d6339');Q(sx-2,sy+2,58,1,'#6e4524');for(let i=0;i<7;i++){const c=cols[(i+r*2)%6],h=7+(i%2)*2;Q(sx+i*8,sy-h,5,h,c);Q(sx+i*8,sy-h-1,5,2,'#fff');Q(sx+i*8+1,sy-h+2,3,2,'#fff')}});
+  Q(100,4,28,22,K);Q(101,5,26,20,'#fff');Q(110,8,8,14,'#2fa86a');Q(106,12,16,6,'#2fa86a');
+  Q(70,6,16,16,K);Q(71,7,14,14,'#fff');Q(77,9,2,6,K);Q(77,14,5,2,K);
+  Q(0,60,160,5,'#c89a62');Q(0,60,160,1,'#e6bf8a');Q(0,65,160,14,'#8a5a32');for(let x=10;x<160;x+=26)Q(x,67,1,10,'#6e4524');Q(0,79,160,2,'#5a3a1f');
+  const bob=t=>Math.floor(t/500)%2,blink=t=>(t%3200)>3050;
+  const frame=t=>{g.drawImage(bg,0,0);
+    const talk=_csTalk&&Math.floor(t/160)%2===0,y0=24+bob(t),en=_csLang==='en',HC=en?'#c9822b':'#3b2a20',SK=en?'#f6d7bd':'#f2c9a0',SH=en?'#3b78c4':'#3b78c4';
+    // pharmacist
+    const cx=108;B(cx-9,y0+2,18,16,SK);P(cx-9,y0+2,18,5,HC);P(cx-10,y0+4,2,8,HC);P(cx+8,y0+4,2,8,HC);if(en){P(cx-10,y0+10,3,5,HC);P(cx+7,y0+10,3,5,HC);}
+    if(blink(t)){P(cx-5,y0+10,3,1,K);P(cx+2,y0+10,3,1,K)}else{P(cx-5,y0+9,2,2,K);P(cx+3,y0+9,2,2,K)}
+    P(cx-7,y0+13,2,1,'#f0a08a');P(cx+5,y0+13,2,1,'#f0a08a');
+    if(talk)P(cx-2,y0+14,4,3,'#7a2b2b');else P(cx-2,y0+15,4,1,'#b5524a');
+    P(cx-2,y0+18,4,2,'#e0b088');if(en){P(cx-7,y0+8,6,1,K);P(cx+1,y0+8,6,1,K);P(cx-7,y0+12,6,1,K);P(cx+1,y0+12,6,1,K);P(cx-7,y0+8,1,5,K);P(cx-2,y0+8,1,5,K);P(cx+1,y0+8,1,5,K);P(cx+6,y0+8,1,5,K);P(cx-1,y0+9,2,1,K)}
+    B(cx-12,y0+20,24,26,'#f7f8fb');P(cx+8,y0+20,4,26,'#dfe3ec');P(cx-3,y0+20,6,9,'#3b78c4');P(cx-4,y0+20,1,10,'#c9cfdc');P(cx+3,y0+20,1,10,'#c9cfdc');if(en){P(cx-3,y0+20,6,9,'#2fa86a')}
+    P(cx+4,y0+30,6,4,'#2fa86a');P(cx+6,y0+30,2,4,'#fff');P(cx+5,y0+31,4,2,'#fff');P(cx-10,y0+35,6,5,'#e1e5ee');
+    B(cx-16,y0+22,4,18,'#f7f8fb');P(cx-16,y0+40,4,3,SK);
+    const ra=talk?-5:0;B(cx+12,y0+22+ra,4,18,'#f7f8fb');P(cx+12,y0+40+ra,4,3,SK);
+    // counter in front
+    P(0,60,160,5,'#c89a62');P(0,60,160,1,'#e6bf8a');P(0,65,160,14,'#8a5a32');for(let x=10;x<160;x+=26)P(x,67,1,10,'#6e4524');P(0,79,160,2,'#5a3a1f');
+    // items on counter
+    B(70,50,8,10,'#e8923a');B(69,47,10,3,'#fff');P(71,53,6,4,'#fff');P(72,54,4,1,'#e8923a');
+    B(138,44,16,11,'#334');P(139,45,14,9,'#7fd0ff');P(144,55,4,3,'#556');P(141,58,10,2,'#556');
+    // patient
+    const nod=talk&&Math.floor(t/600)%2?1:(_csTalk?Math.floor(t/600)%2:0),y1=46+nod,px=36;
+    P(px-11,96,22,2,'rgba(0,0,0,.18)');
+    B(px-8,y1,16,17,'#e9bf94');P(px-8,y1,16,5,'#cfcfd8');P(px-9,y1+3,2,8,'#cfcfd8');P(px+7,y1+3,2,8,'#cfcfd8');
+    P(px-6,y1+8,5,4,'#5a5a6a');P(px+1,y1+8,5,4,'#5a5a6a');P(px-5,y1+9,3,2,'#e9bf94');P(px+2,y1+9,3,2,'#e9bf94');P(px-4,y1+9,1,2,K);P(px+3,y1+9,1,2,K);
+    P(px-3,y1+14,6,1,'#b5524a');P(px-2,y1+17,4,2,'#d9a97e');
+    B(px-11,y1+19,22,19,'#7fb6e6');P(px-11,y1+19,22,3,'#6aa3d6');P(px-1,y1+19,2,19,'#5f93c6');
+    B(px-15,y1+21,4,16,'#7fb6e6');P(px-15,y1+37,4,3,'#e9bf94');B(px+11,y1+21,4,16,'#7fb6e6');P(px+11,y1+37,4,3,'#e9bf94');
+    B(px-9,y1+38,18,10,'#6b5a4a');P(px-1,y1+40,2,8,'#4a3d31');
+    B(px-10,y1+48,8,3,K);B(px+2,y1+48,8,3,K);
+    // tap hint
+    const tp=$('#cstap');if(tp)tp.style.display=_csTalk?'none':'block';
+    };
+  let last=-999;const run=t=>{if(!$('#cscv'))return;if(t-last>110){last=t;try{frame(t)}catch(e){}}_csRaf=requestAnimationFrame(run)};
+  cancelAnimationFrame(_csRaf);_csRaf=requestAnimationFrame(run)}
+
+/* MOA popup */
+let MOA={mech:{},drug:{}},_moaRaf=0;
+const hasMoa=d=>!!(MOA.drug&&MOA.drug[d.id]);
+function afterLabel(d){if(st.checked&&st.moa&&hasMoa(d))openMoa(d,0);else afterMoa(d)}
+function popAfter(d){if(st.lbl&&LB[d.id])openLabel(d);else afterLabel(d)}
+function closeMoa(){cancelAnimationFrame(_moaRaf);const o=$('#moaov');if(o)o.remove();if(!$('#lblov')&&!$('#srchov'))document.body.style.overflow='';document.removeEventListener('keydown',moaKey)}
+function moaKey(e){if(e.key==='Escape')closeMoa()}
+function moaGl(M){
+  const G=MOA.gl;if(!G||!G.length)return '';
+  if(!G._r){G._r=[];G.forEach((g,i)=>g.k.forEach(a=>G._r.push({a,i,re:new RegExp('(^|[^A-Za-z0-9])'+a.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'(?![A-Za-z0-9])','g')})));G._r.sort((x,y)=>y.a.length-x.a.length)}
+  let t=[M.tg,...(M.p||[]),...(M.po||[]),M.t,M.n,M.w,M.c1,M.c2].filter(Boolean).join(' ¦ '),hit={};
+  G._r.forEach(r=>{r.re.lastIndex=0;let m;while((m=r.re.exec(t))){const s=m.index+m[1].length;if(!(r.i in hit))hit[r.i]={pos:s,a:r.a};else if(s<hit[r.i].pos)hit[r.i].pos=s;t=t.slice(0,s)+'\u0001'.repeat(r.a.length)+t.slice(s+r.a.length);r.re.lastIndex=0}});
+  const L=Object.keys(hit).map(i=>({g:G[i],p:hit[i].pos,a:hit[i].a})).sort((x,y)=>x.p-y.p);
+  if(!L.length)return '';
+  return `<div class="moa-gl"><h4>🔤 簡寫 / 名詞解釋</h4>${L.map(x=>`<div class="gl"><div class="gk">${esc(x.a)}</div><div class="gf">= ${esc(x.g.f)}</div><div class="gr"><b>📍 邊度嚟</b>　${esc(x.g.o)}</div><div class="gr"><b>🧪 平時有咩用</b>　${esc(x.g.u)}</div></div>`).join('')}</div>`}
+function openMoa(d,k){
+  const rec=MOA.drug&&MOA.drug[d.id];if(!rec)return;closeMoa();k=k||0;
+  const M=MOA.mech[rec.m[k]],boost=M.ty==='boost',gn=genClean(d.gen).split(/[,/]/)[0].trim(),last=k>=rec.m.length-1;
+  const tw=Math.min(230,Math.max(90,M.tg.length*8.2+44)),tx=190-tw/2;
+  const dn=gn.length>14?gn.slice(0,13)+'…':gn,dw=Math.max(80,dn.length*8.4+22),dx=362-dw;
+  const ov=document.createElement('div');ov.className='lblov';ov.id='moaov';
+  const T=(x,y,s,c,a,w)=>`<text x="${x}" y="${y}" fill="${c}" font-size="${s}" font-weight="${w||400}" text-anchor="${a||'start'}" dominant-baseline="central">`;
+  ov.innerHTML=`<div class="lblbox"><button class="lblx" id="moax" aria-label="關閉">✕</button><div class="moa">
+  <div class="moa-top"><div><b>${esc(gn)}</b><span>MOA · ${esc(M.t)}</span></div>${rec.m.length>1?`<em>${k+1} / ${rec.m.length}</em>`:''}</div>
+  <svg id="moasvg" viewBox="0 0 380 290" width="100%" role="img" aria-label="MOA animation">
+   <defs><marker id="moaar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+   <rect x="14" y="8" width="352" height="84" fill="#E6F1FB" stroke="#85B7EB" stroke-width=".5"/>${T(24,22,12,'#185FA5')}${esc(M.z1)}</text>
+   <rect x="14" y="92" width="352" height="98" fill="#E1F5EE" stroke="#5DCAA5" stroke-width=".5"/>${T(24,176,12,'#0F6E56')}${esc(M.z2)}</text>
+   <rect x="14" y="190" width="352" height="78" fill="#EEEDFE" stroke="#AFA9EC" stroke-width=".5"/>${T(24,254,12,'#534AB7')}${esc(M.z3)}</text>
+   <g id="moaions"></g>
+   <g id="moatg"><rect id="moatgr" x="${tx}" y="80" width="${tw}" height="24" rx="5" fill="#EEEDFE" stroke="#534AB7" stroke-width=".8"/>${T(190,92,13,'#3C3489','middle',500)}${esc(M.tg)}</text></g>
+   <g id="moablk" style="opacity:0;transition:opacity .3s"><path d="M${tx+tw-20} 84L${tx+tw-6} 100M${tx+tw-6} 84L${tx+tw-20} 100" stroke="#E24B4A" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+   <g id="moadrug" style="opacity:0;transition:opacity .4s"><rect x="${dx}" y="30" width="${dw}" height="26" rx="6" fill="#FAECE7" stroke="#D85A30" stroke-width=".8"/>${T(dx+dw/2,43,13,'#712B13','middle',500)}${esc(dn)}</text>
+   <line x1="${dx+dw/2}" y1="58" x2="${Math.min(dx+dw/2,tx+tw-8)}" y2="78" stroke="#D85A30" stroke-width="1.5" marker-end="url(#moaar)"/></g>
+  </svg>
+  <div class="moa-ctl"><button class="btn" id="moatgl" style="flex:1">加入 ${esc(dn)}</button><button class="btn ghost" id="moars">Reset</button></div>
+  <div class="moa-cnt"><div class="c1"><span>${esc(M.c1)}</span><b id="moac1">0</b></div>${boost?'':`<div class="c2"><span>${esc(M.c2)}</span><b id="moac2">0</b></div>`}</div>
+  <div class="moa-res" id="moares"></div>
+  ${rec.x?`<div class="moa-x">💡 ${esc(rec.x)}</div>`:''}
+  ${moaGl(M)}
+  <div class="moa-cl"><b>臨床重點</b>${esc(M.cl)}</div>
+  <div class="moa-ai">🤖 AI 草稿 · 待核實</div>
+  <div class="row" style="margin-top:12px"><button class="btn big" id="moago" style="flex:1">${last?'繼續':'下一個機制 →'}</button></div></div></div>`;
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  ov.addEventListener('click',e=>{if(e.target===ov)closeMoa()});$('#moax').onclick=closeMoa;document.addEventListener('keydown',moaKey);
+  $('#moago').onclick=()=>{if(last){closeMoa();afterMoa(d)}else openMoa(d,k+1)};
+  let on=false,c1=0,c2=0,n=0,sp=0,list=[],lastT=performance.now();
+  const NS='http://www.w3.org/2000/svg',box=$('#moaions'),L=(p,q,u)=>p+(q-p)*u,spawnMax=dx-40;
+  const pos=(i,x,y,o)=>{i.g.setAttribute('transform',`translate(${x},${y})`);i.g.style.opacity=o};
+  const mk=()=>{const lab=M.p[n%M.p.length],po=M.po?M.po[n%M.po.length]:null;n++;
+    const g=document.createElementNS(NS,'g'),w=Math.max(24,lab.length*7.5+14);
+    g.innerHTML=boost?`<rect x="${-w/2}" y="-11" width="${w}" height="22" rx="11" fill="#FAECE7" stroke="#D85A30" stroke-width=".8"/><text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#712B13" font-weight="500">${esc(lab)}</text>`
+      :`<rect x="${-w/2}" y="-11" width="${w}" height="22" rx="11" fill="#FAEEDA" stroke="#BA7517" stroke-width=".8"/><text text-anchor="middle" dominant-baseline="central" font-size="12" fill="#633806" font-weight="500">${esc(lab)}</text>`;
+    box.appendChild(g);list.push({g:g,x0:45+Math.random()*Math.max(40,spawnMax-60),y0:26+Math.random()*34,t:0,ph:0,po:po,lab:lab,w:w,ax:190+(Math.random()-.5)*tw*.75})};
+  const frame=now=>{const dt=Math.min(.05,(now-lastT)/1000);lastT=now;sp+=dt;
+    if(sp>.75&&list.length<12&&(!boost||on)){sp=0;mk()}
+    for(let k2=list.length-1;k2>=0;k2--){const i=list[k2];i.t+=dt;
+      if(i.ph===0){const u=Math.min(1,i.t/1.8);pos(i,L(i.x0,i.ax,u),L(i.y0,70,u),1);
+        if(u>=1){i.ph=1;i.t=0;i.blk=!boost&&on;if(i.blk){c2++;i.ex=i.ax<190?18:362;i.ey=40+Math.random()*26;const e=$('#moac2');if(e)e.textContent=c2}else{c1++;$('#moac1').textContent=c1;if(i.po){const t=i.g.querySelector('text');t.textContent=i.po;const r=i.g.querySelector('rect'),w2=Math.max(24,i.po.length*7.5+14);r.setAttribute('x',-w2/2);r.setAttribute('width',w2);r.setAttribute('fill','#E1F5EE');r.setAttribute('stroke','#0F6E56');t.setAttribute('fill','#085041')}}}}
+      else if(i.ph===1){if(i.blk){const u=Math.min(1,i.t/1.1);pos(i,L(i.ax,i.ex,u),L(70,i.ey,u),1-.9*u);if(u>=1){box.removeChild(i.g);list.splice(k2,1)}}
+        else{const u=Math.min(1,i.t/1.3);pos(i,i.ax,L(70,150,u),1);if(u>=1){i.ph=2;i.t=0}}}
+      else{const u=Math.min(1,i.t/1.1);pos(i,L(i.ax,i.ax+(i.x0-190)*.3,u),L(150,235,u),1-.8*u);if(u>=1){box.removeChild(i.g);list.splice(k2,1)}}}
+    _moaRaf=requestAnimationFrame(frame)};
+  const res=()=>{$('#moares').innerHTML=on?`<span class="tag-on">有藥</span> ${esc(M.w)}`:`<span class="tag-off">冇藥</span> ${esc(M.n)}`;
+    $('#moadrug').style.opacity=on?1:0;$('#moablk').style.opacity=on&&!boost?1:0;
+    const r=$('#moatgr');r.setAttribute('fill',on&&!boost?'#FCEBEB':'#EEEDFE');r.setAttribute('stroke',on&&!boost?'#A32D2D':'#534AB7');
+    $('#moatgl').textContent=on?'移走 '+dn:'加入 '+dn};
+  $('#moatgl').onclick=()=>{on=!on;res()};
+  $('#moars').onclick=()=>{c1=0;c2=0;$('#moac1').textContent=0;const e=$('#moac2');if(e)e.textContent=0};
+  res();_moaRaf=requestAnimationFrame(frame)}
+
+/* search */
+let OFFL=null;
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const m=[];for(let i=0;i<=a.length;i++){m[i]=[i]}for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]};
+function srchScore(d,q){const nq=norm(q);if(!nq)return 0;let best=0;
+  const fields=[d.cm,d.br,genClean(d.gen)];
+  fields.forEach(f=>{const n=norm(f);if(!n)return;let s=0;if(n===nq)s=100;else if(n.startsWith(nq))s=80;else if(n.includes(nq))s=60;
+    else if(nq.length>=4){(f||'').toLowerCase().split(/[^a-z0-9]+/).forEach(w=>{if(w.length>=4&&(slev(w,nq)<=1||(w.length>=6&&slev(w.slice(0,nq.length),nq)<=1)))s=Math.max(s,40)})}
+    best=Math.max(best,s)});return best}
+function srchRun(q){const r=[];D.forEach(d=>{const s=srchScore(d,q);if(s)r.push([s,d])});r.sort((a,b)=>b[0]-a[0]||(a[1].cm||'').localeCompare(b[1].cm||''));return r.slice(0,40).map(x=>x[1])}
+function closeSrch(){const o=$('#srchov');if(o)o.remove();document.body.style.overflow='';document.removeEventListener('keydown',srchKey)}
+function srchKey(e){if(e.key==='Escape'&&!$('#moaov')&&!$('#lblov'))closeSrch()}
+function openSearch(q){closeSrch();
+  if(OFFL===null){OFFL={};fetch('offlabel.json').then(r=>r.ok?r.json():{}).then(j=>{OFFL=j||{}}).catch(()=>{})}
+  const ov=document.createElement('div');ov.className='lblov';ov.id='srchov';
+  ov.innerHTML=`<div class="lblbox"><button class="lblx" id="srchx" aria-label="關閉">✕</button><div class="srch"><div class="srch-in"><input id="srchq" type="search" placeholder="輸入 Brand 或 Generic name …" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div id="srchbody"></div></div></div>`;
+  document.body.appendChild(ov);document.body.style.overflow='hidden';
+  ov.addEventListener('click',e=>{if(e.target===ov)closeSrch()});$('#srchx').onclick=closeSrch;document.addEventListener('keydown',srchKey);
+  const inp=$('#srchq');inp.value=q||'';
+  const list=()=>{const v=inp.value.trim(),b=$('#srchbody');if(!v){b.innerHTML='<p class="srch-hint">打 Brand 或 Generic name 就搵到，例如 <b>Lasix</b>、<b>amlodipine</b>（打錯一個字母都搵到）</p>';return}
+    const r=srchRun(v);if(!r.length){b.innerHTML='<p class="srch-hint">搵唔到。試吓打少啲字，或者換拼法。</p>';return}
+    b.innerHTML=r.map(d=>{const col=cc(d.ch);return `<button class="srch-r" data-id="${d.id}"><span class="dot" style="background:${col[1]}"></span><span class="t"><b>${esc(d.cm)}</b><small>${esc(genClean(d.gen))} · ${esc(d.dose||'')} ${esc(formName(d)||d.form||'')}</small></span><span class="go">›</span></button>`}).join('');
+    b.querySelectorAll('.srch-r').forEach(x=>x.onclick=()=>srchDetail(D.find(d=>d.id==x.dataset.id),inp.value))};
+  inp.oninput=list;list();setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},40)}
+const spkBtns=(txt)=>SPK?`<button class="spk spk-sm" type="button" data-say="${esc(txt)}" data-t="name" aria-label="讀出">🔊</button><button class="spk spk-sm" type="button" data-say="${esc(txt)}" data-t="name" data-rate="0.5" aria-label="慢速讀出">🐢 0.5×</button>`:'';
+function srchDetail(d,backq){
+  const col=cc(d.ch),gc=genClean(d.gen),kn=g=>norm(g).replace('frusemide','furosemide').replace('paracetamol','acetaminophen'),k=kn(gc);
+  const same=D.filter(x=>kn(genClean(x.gen))===k).sort((a,b)=>(formName(a)||a.form||'').localeCompare(formName(b)||b.form||'')||(a.dose||'').localeCompare(b.dose||''));
+  const forms=[...new Set(same.map(x=>formName(x)||x.form).filter(Boolean))];
+  const off=(OFFL&&OFFL[d.id])||[];
+  const row=(lab,html)=>`<div class="sd-sec"><h4>${lab}</h4>${html}</div>`;
+  const b=$('#srchbody');
+  b.innerHTML=`<button class="srch-back" id="sdback">‹ 返回搜尋結果</button>
+  <div class="sd-head" style="border-color:${col[1]}"><div class="sd-n"><small>Brand</small><b>${esc(d.cm)}</b>${spkBtns(d.cm)}</div>
+  <div class="sd-n"><small>Generic</small><b>${esc(gc)}</b>${spkBtns(gc)}</div>
+  ${d.br&&norm(d.br)!==norm(d.cm)?`<div class="sd-n"><small>配藥 brand</small><b>${esc(d.br)}</b>${spkBtns(d.br)}</div>`:''}
+  <div class="sd-st">${esc(d.dose||'')} ${esc(formName(d)||d.form||'')}</div></div>
+  <div class="eg" style="margin:10px 0 0"><a class="chip" target="_blank" rel="noopener" href="${boxQ(d,false)}">🔎 搵藥盒相</a><a class="chip" target="_blank" rel="noopener" href="${pillQ(d,false)}">🔎 搵藥丸相</a>
+  ${LB[d.id]?'<button class="chip" id="sdlbl">🏷 Label</button>':''}${hasMoa(d)?'<button class="chip" id="sdmoa">🎞 MOA 動畫</button>':''}${hasCs(d)?'<button class="chip" id="sdcs">🧑‍⚕️ 配藥員講解</button>':''}<button class="chip" id="sdai">🤖 問 AI 導師</button></div>
+  ${row('💊 有咩劑型 / 規格',`<div class="sd-forms">${forms.length?`<p class="sd-fl">${forms.map(esc).join(' · ')}</p>`:''}${same.map(x=>`<div class="sd-f${x.id===d.id?' on':''}"><b>${esc(x.cm)}</b><span>${esc(x.dose||'')}</span><span>${esc(formName(x)||x.form||'')}</span></div>`).join('')}</div>`)}
+  ${row('🏷 Class',`<p>${esc(chapName(d.ch))}<br><small>${esc(d.sec)}</small></p>`)}
+  ${row('🎯 有咩用',`<p>${esc(d.use||'未有資料')}</p>`)}
+  ${row('📝 Remark',`<p>${esc(d.rem||'未有資料')}</p>`)}
+  ${row('🧭 Off-label use',off.length?`<ul>${off.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="srch-ai">🤖 AI 草稿 · 參考 StatPearls、Drugs.com 等；各地註冊適應症不同，用前核實</p>`:(OFFL&&OFFL[d.id]?`<p>已檢視：未有常見、有實證支持嘅 off-label 用途</p><p class="srch-ai">🤖 AI 草稿 · 資料參考 StatPearls、Drugs.com 等；用前核實</p>`:`<p>暫未有資料（唔代表冇）</p>`))}`;
+  $('#sdback').onclick=()=>{openSearch(backq)};
+  const l=$('#sdlbl');if(l)l.onclick=()=>openLabel(d);const m=$('#sdmoa');if(m)m.onclick=()=>openMoa(d,0);const cs=$('#sdcs');if(cs)cs.onclick=()=>openCounsel(d);$('#sdai').onclick=()=>askAI(d);
+  $('#srchov').scrollTop=0}
+
+function lblKey(e){if(e.key==='Escape')closeLabel()}
+function closeLabel(){const o=$('#lblov');if(o)o.remove();if(!$('#srchov')&&!$('#moaov'))document.body.style.overflow='';document.removeEventListener('keydown',lblKey)}
+
+const chapName=c=>(c||'').replace(/^\d+\s*/,'');
+/* ---------- state ---------- */
+const st={tab:'home',chap:null,secs:new Set(),mode:'all',q:[],i:0,res:null,hint:0,score:0,done:[],wrong:[],checked:false,ask:'rand',cls:true,form:true,lbl:true,moa:true,cs:true,len:'pill',tmask:{br:true,gen:true,dose:false}};
+const cc=ch=>PAL[CHAPS.indexOf(ch)%PAL.length];
+
+function pool(){let p=D.filter(d=>d.ch===st.chap);if(st.secs.size)p=p.filter(d=>st.secs.has(d.sec));if(st.mode==='review')p=p.filter(d=>S.review.includes(d.id));return p}
+
+function renderScope(){
+  const el=$('#scope');
+  if(st.tab==='prog'||st.tab==='home'||st.tab==='ai'){el.innerHTML='';return}
+  if(st.tab==='quiz'&&st.q.length){const lab=st.cls?chapName(st.chap)+(st.secs.size?`（${st.secs.size} 個細項）`:'（全章）'):(st.secs.size?[...st.secs].join(' · '):chapName(st.chap));el.innerHTML=`<div class="row" style="margin:0 0 14px;justify-content:space-between"><span class="tag" style="font-size:14px">📚 ${esc(lab)}</span><button class="chip" id="chg">更改範圍</button></div>`;$('#chg').onclick=()=>{resetQuiz();renderAll()};return}
+  const chips=[...new Set(D.filter(d=>d.ch===st.chap).map(d=>d.sec))];
+  const col=cc(st.chap);
+  el.innerHTML=`<div class="panel"><h2>1 · 揀章節</h2>
+  <div class="chapters">${CHAPS.map((c,i)=>{const n=D.filter(d=>d.ch===c).length,p=PAL[i%PAL.length];return `<button class="chap ${c===st.chap?'on':''}" style="--c:${p[0]};--cd:${p[1]}" data-c="${esc(c)}"><b>${esc(c).replace(/^(\d+) /,'$1&nbsp;')}</b><span>${n} 隻</span></button>`}).join('')}</div>
+  <h2 style="margin-top:20px">2 · 揀細項（可多選，唔揀 = 全章）</h2>
+  <div class="chips" style="--cd:${col[1]}">${chips.map(s=>`<button class="chip ${st.secs.has(s)?'on':''}" data-s="${esc(s)}">${esc(s)}<small>${D.filter(d=>d.ch===st.chap&&d.sec===s).length}</small></button>`).join('')}</div></div>`;
+  el.querySelectorAll('.chap').forEach(b=>b.onclick=()=>{st.chap=b.dataset.c;st.secs=new Set();resetQuiz();renderAll()});
+  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const s=b.dataset.s;st.secs.has(s)?st.secs.delete(s):st.secs.add(s);resetQuiz();renderAll()});
+}
+function resetQuiz(){st.q=[];st.i=0;st.done=[];st.wrong=[];st.score=0;st.res=null;st.hint=0;st.checked=false}
+
+/* ---------- SVG drawing ---------- */
+function kind(f){f=(f||'').toLowerCase();
+  if(/chew|^tab|lozenge|mtagb/.test(f))return 'tab';if(/^cap/.test(f))return 'cap';
+  if(/cream|oint|gel|lotion/.test(f))return 'tube';
+  if(/vac|vial|amp|inj|jection/.test(f))return 'vial';
+  if(/supp|pessary/.test(f))return 'supp';if(/granule|powder|sachet/.test(f))return 'sachet';
+  if(/syr|susp|sol|drop|liquid|spray|^ml/.test(f))return 'bottle';
+  if(/haler/.test(f))return 'inhaler';if(/patch/.test(f))return 'patch';return 'tab'}
+function item(d){
+  const h=hash(d.gen+d.br)%360,c=`hsl(${h} 72% 84%)`,c2=`hsl(${h} 62% 60%)`,k=kind(d.form),round=hash(d.br)%2===0;
+  const hl='<ellipse cx="-8" cy="-7" rx="9" ry="3.5" fill="#fff" opacity=".55" transform="rotate(-20)"/>';
+  switch(k){
+  case 'tab':return round?`<circle r="25" fill="${c}" stroke="${c2}" stroke-width="2"/><path d="M-25 0H25" stroke="${c2}" stroke-width="2.5" opacity=".6"/>${hl}`:`<g transform="rotate(-22)"><rect x="-34" y="-16" width="68" height="32" rx="16" fill="${c}" stroke="${c2}" stroke-width="2"/><path d="M0 -16V16" stroke="${c2}" stroke-width="2.5" opacity=".6"/>${hl}</g>`;
+  case 'cap':return `<g transform="rotate(-22)"><clipPath id="cp"><rect x="-36" y="-14" width="72" height="28" rx="14"/></clipPath><g clip-path="url(#cp)"><rect x="-36" y="-14" width="38" height="28" fill="${c2}"/><rect x="2" y="-14" width="34" height="28" fill="${c}"/></g><rect x="-36" y="-14" width="72" height="28" rx="14" fill="none" stroke="${c2}" stroke-width="2"/><rect x="-26" y="-9" width="40" height="4" rx="2" fill="#fff" opacity=".5"/></g>`;
+  case 'bottle':return `<rect x="-22" y="-16" width="44" height="46" rx="9" fill="${c}" stroke="${c2}" stroke-width="2"/><rect x="-10" y="-28" width="20" height="14" fill="${c}" stroke="${c2}" stroke-width="2"/><rect x="-14" y="-40" width="28" height="13" rx="3" fill="#fff" stroke="${c2}" stroke-width="2"/><rect x="-16" y="-2" width="32" height="20" rx="3" fill="#fff" opacity=".85"/><path d="M-11 4H11M-11 10H5" stroke="${c2}" stroke-width="2"/>`;
+  case 'tube':return `<path d="M-20 -32H20L15 22H-15Z" fill="${c}" stroke="${c2}" stroke-width="2"/><rect x="-15" y="22" width="30" height="7" fill="#d9d6e8"/><path d="M-13 29h26" stroke="#aaa" stroke-width="1.5"/><rect x="-9" y="-46" width="18" height="15" rx="3" fill="#fff" stroke="${c2}" stroke-width="2"/><path d="M-10 -14H10M-9 -6H8" stroke="${c2}" stroke-width="2.5" opacity=".7"/>`;
+  case 'vial':return `<rect x="-15" y="-20" width="30" height="48" rx="5" fill="#eaf6ff" stroke="${c2}" stroke-width="2"/><rect x="-13" y="2" width="26" height="24" rx="3" fill="${c}"/><rect x="-17" y="-32" width="34" height="13" rx="3" fill="#b9b8cb"/><rect x="-11" y="-37" width="22" height="7" rx="2" fill="${c2}"/>`;
+  case 'supp':return `<g transform="rotate(-20)"><path d="M-34 0C-34 -14 14 -16 36 0C14 16 -34 14 -34 0Z" fill="${c}" stroke="${c2}" stroke-width="2"/>${hl}</g>`;
+  case 'sachet':return `<rect x="-24" y="-32" width="48" height="64" rx="3" fill="${c}" stroke="${c2}" stroke-width="2"/><path d="M-24 -26l4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4" stroke="${c2}" fill="none" stroke-width="1.5"/><rect x="-14" y="-8" width="28" height="22" rx="3" fill="#fff" opacity=".8"/>`;
+  case 'inhaler':return `<rect x="-18" y="-30" width="36" height="42" rx="8" fill="${c}" stroke="${c2}" stroke-width="2"/><rect x="-10" y="12" width="20" height="16" rx="3" fill="#fff" stroke="${c2}" stroke-width="2"/><circle cx="0" cy="-12" r="8" fill="#fff" opacity=".8"/>`;
+  case 'patch':return `<rect x="-26" y="-20" width="52" height="40" rx="12" fill="${c}" stroke="${c2}" stroke-width="2" stroke-dasharray="5 3"/>`;
+  }return ''}
+function shownKind(d){return (PH.cache[pk(d,'box')]||PH.cache[pk(d,'pill')])?null:(d._show||'br')}
+function askedFields(d){const sk=shownKind(d),a=[];if(sk!=='br')a.push('br');if(sk!=='gen')a.push('gen');if(st.form&&formKey(d))a.push('form');if(d.dose)a.push('dose');if(st.cls)a.push('cls');return a}
+const NAMEL={br:'Brand',gen:'Generic',form:'劑型',dose:'Strength',cls:'Class'};
+function labelLines(d){const sk=shownKind(d);
+  const txt=sk==='gen'?(d.gen||'').replace(/\s*\d+(\.\d+)?\s*(mg|mcg|ug|g|ml|iu|%)(?![a-z])/gi,'').trim():(d.cm||'');
+  const parts=txt.split(/\s*[,\/]\s*/).filter(Boolean).slice(0,3);const mx=Math.max(...parts.map(x=>x.length),1);
+  let fs=parts.length>1?Math.min(13,mx>14?10.5:13):(mx>22?10.5:mx>16?12.5:mx>11?15:19);
+  fs=Math.max(8,Math.min(fs,128/(0.6*mx)));const lh=fs+3,y0=114-(parts.length-1)*lh/2+fs*0.35;
+  return parts.map((t,i)=>`<text x="113" y="${(y0+i*lh).toFixed(1)}" font-size="${fs}" font-weight="800" fill="HSLC" text-anchor="middle" font-family="sans-serif">${esc(t)}</text>`).join('')}
+function scene(d,reveal){
+  const k=cc(d.ch),h=hash(d.cm)%360,fs0=reveal||!(st.form&&formKey(d));
+  const fc=d.fc||'—',lab=labelLines(d).replace(/HSLC/g,`hsl(${h} 45% 30%)`);
+  return `<svg viewBox="0 0 340 210" role="img" aria-label="藥盒示意圖">
+  <defs><linearGradient id="bx" x1="0" x2="1"><stop offset="0" stop-color="hsl(${h} 70% 97%)"/><stop offset="1" stop-color="hsl(${h} 60% 90%)"/></linearGradient></defs>
+  <ellipse cx="150" cy="186" rx="118" ry="11" fill="#000" opacity=".1"/>
+  <polygon points="34,56 74,30 232,30 192,56" fill="hsl(${h} 70% 95%)" stroke="hsl(${h} 40% 78%)"/>
+  <polygon points="192,56 232,30 232,142 192,168" fill="hsl(${h} 50% 80%)" stroke="hsl(${h} 40% 70%)"/>
+  <rect x="34" y="56" width="158" height="112" rx="4" fill="url(#bx)" stroke="hsl(${h} 40% 74%)"/>
+  <rect x="34" y="56" width="158" height="26" fill="hsl(${h} 62% 58%)"/>
+  <text x="46" y="74" font-size="13" font-weight="800" fill="#fff" font-family="sans-serif">${esc(fs0?(d.form||'').toUpperCase():'? ? ?')}</text>
+  <text x="180" y="74" font-size="11" font-weight="700" fill="#fff" text-anchor="end" font-family="sans-serif">${esc(fc)}</text>
+  <rect x="46" y="94" width="134" height="40" rx="6" fill="#fff" opacity=".9"/>
+  ${lab}
+  <rect x="46" y="144" width="70" height="6" rx="3" fill="hsl(${h} 40% 78%)"/><rect x="46" y="154" width="46" height="6" rx="3" fill="hsl(${h} 40% 84%)"/>
+  <g transform="translate(262 146) scale(1.15)">${fs0?item(d):item0()}</g>
+  <text x="326" y="204" font-size="8" fill="#000" opacity=".35" text-anchor="end" font-family="sans-serif">示意圖 · 非真實外觀</text>
+  </svg>`}
+
+/* ---------- quiz ---------- */
+function startQuiz(){
+  let p=pool();if(!p.length){st.q=[];return}
+  p=p.slice();p.forEach(x=>{delete x._rq;x._show=st.ask==='rand'?(Math.random()<.5?'br':'gen'):st.ask});for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
+  S.lastChap=st.chap;store.set(S);st.q=p;st.i=0;st.done=[];st.wrong=[];st.score=0;st.res=null;st.hint=0;st.checked=false}
+function renderQuiz(){
+  const v=$('#view');
+  if(!st.chap){v.innerHTML='<div class="panel empty">先揀一個章節 ☝️</div>';return}
+  const p=pool(),rv=S.review.filter(id=>D[id]&&D[id].ch===st.chap).length;
+  if(!st.q.length){
+    v.innerHTML=`<div class="panel"><h2>3 · 開始</h2><p style="margin:0 0 14px">呢個範圍有 <b>${p.length}</b> 隻藥。</p>
+    <div class="row"><button class="btn big" id="go" ${p.length?'':'disabled'} style="flex:1">▶ 開始出題</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="mAll" style="flex:1">${st.mode==='all'?'✓ ':''}全部</button><button class="btn ghost" id="mRev" style="flex:1">${st.mode==='review'?'✓ ':''}只做錯題（${rv}）</button></div>
+    <h2 style="margin:20px 0 10px">藥盒面顯示</h2>
+    <div class="eg"><button class="chip ${st.ask==='rand'?'on':''}" data-a="rand">🎲 隨機</button><button class="chip ${st.ask==='br'?'on':''}" data-a="br">見 Brand → 答 Generic</button><button class="chip ${st.ask==='gen'?'on':''}" data-a="gen">見 Generic → 答 Brand</button></div>
+    <div class="eg" style="margin-top:12px"><button class="chip ${st.cls?'on':''}" id="tc">🏷 ${st.cls?'要答 Class（開）':'唔答 Class（關）'}</button><button class="chip ${st.form?'on':''}" id="tf">🧪 ${st.form?'要答劑型（開）':'唔答劑型（關）'}</button><button class="chip ${st.lbl?'on':''}" id="tl">📋 ${st.lbl?'答完彈 Label（開）':'唔彈 Label（關）'}</button><button class="chip ${st.moa?'on':''}" id="tm">🎞 ${st.moa?'再彈 MOA（開）':'唔彈 MOA（關）'}</button><button class="chip ${st.cs?'on':''}" id="tcs">🧑‍⚕️ ${st.cs?'再彈配藥員講解（開）':'唔彈配藥員（關）'}</button></div>
+    <p class="note" style="margin-top:6px">藥盒面只寫 Brand 或 Generic 其中一個，你要打返另一個，加埋劑型（tab / cap / syrup …）、Strength 同 Class（即係邊一類藥，例如 Lipid-regulating drugs，打關鍵字就得，揀全章先有挑戰）。如果你已上載藥盒或藥丸相，就會改為睇真相，Brand、Generic、Strength 全部要答。答案接受常用 brand 或配藥 brand、鹽類可省略、Strength 可唔打單位，細微串錯字會容忍。</p></div>`;
+    $('#go').onclick=()=>{startQuiz();renderAll()};
+    $('#tc').onclick=()=>{st.cls=!st.cls;renderQuiz()};$('#tf').onclick=()=>{st.form=!st.form;renderQuiz()};$('#tl').onclick=()=>{st.lbl=!st.lbl;renderQuiz()};$('#tm').onclick=()=>{st.moa=!st.moa;renderQuiz()};$('#tcs').onclick=()=>{st.cs=!st.cs;renderQuiz()};
+    document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{st.ask=b.dataset.a;renderQuiz()});
+    $('#mAll').onclick=()=>{st.mode='all';renderQuiz()};$('#mRev').onclick=()=>{st.mode='review';renderQuiz()};return}
+  if(st.i>=st.q.length){summary();return}
+  const d=st.q[st.i],col=cc(d.ch),A=askedFields(d),sk=shownKind(d);
+  const hl=(k,val,type)=>st.hint&&!st.checked?`<div class="hintline">${esc(mask(val,st.hint,type))}</div>`:'';
+  const f=(id,label,val,type,extra)=>{const r=st.res&&st.res[id];return `<div class="field ${r===true?'ok':r===false?'bad':''}"><label>${label}</label><div class="irow"><input id="in_${id}" autocomplete="off" autocapitalize="off" spellcheck="false" ${st.checked?'disabled':''} value="${st.checked&&st.typed?esc(st.typed[id]||''):''}">${SPK?`<button class="spk" type="button" data-say="${esc(val)}" data-t="${id}" aria-label="讀出答案">🔊</button>`:''}</div>${lenl(val,type,id)}${hl(id,val,type)}${st.checked?`<div class="ans">${r?'✓ ':'答案：'}${esc(val)}</div>`:''}</div>`};
+  v.innerHTML=`<div class="panel">
+  <div class="meta"><span>${st.i+1} / ${st.q.length}</span><span>得分 ${st.score}</span></div>
+  <div class="bar"><i style="width:${(st.i/st.q.length)*100}%"></i></div>
+  <div class="stage" style="--sc1:${col[0]};--sc2:#fff">${stageHTML(d,st.checked)}</div>
+  <div class="tags"><span class="tag">${esc(st.cls&&!st.checked?chapName(d.ch):d.sec)}</span>${d.use?`<span class="tag use">用途：${esc(d.use)}</span>`:''}${d.fc?`<span class="tag fc">${esc(d.fc)}</span>`:''}</div>
+  <p class="note" style="margin:0 0 14px">${sk?`藥盒面見到 <b>${NAMEL[sk]}</b>，打返 ${A.map(k=>`<b>${NAMEL[k]}</b>`).join(' 同 ')}`:`睇相，打返 ${A.map(k=>`<b>${NAMEL[k]}</b>`).join('、')}`}</p>
+  ${SPK&&sk?`<div class="qrow"><button class="spk spk-q" type="button" data-say="${esc(sk==='gen'?genClean(d.gen):d.cm)}" data-t="name" aria-label="讀出藥盒上嘅名">🔊 聽藥盒上嘅名：<b>${esc(sk==='gen'?genClean(d.gen):d.cm)}</b></button><button class="spk spk-s" type="button" data-say="${esc(sk==='gen'?genClean(d.gen):d.cm)}" data-t="name" data-rate="0.5" aria-label="慢速讀出藥盒上嘅名">🐢 0.5×</button></div>`:''}
+  ${upRow(d)}
+  ${st.hint&&!st.checked?`<p class="hintlv">💡 提示 ${st.hint}/4 · ${HLV[st.hint]}</p>`:''}
+  ${A.map(k=>k==='br'?f('br','Brand name',d.cm,'name'):k==='gen'?f('gen','Generic name',d.gen,'name'):k==='form'?f('form','劑型 Dosage form（tab / cap / syrup …）',formName(d),'name'):k==='dose'?f('dose','Strength',d.dose,'dose'):f('cls','Class',secName(d.sec)||d.sec,'name')).join('')}
+  ${st.checked?`<div class="info"><div>Brand：<b>${esc(d.cm)}</b>${d.br&&norm(d.br)!==norm(d.cm)?`（配藥 brand：${esc(d.br)}）`:''}</div><div>Generic：<b>${esc(d.gen)}</b></div>${formKey(d)?`<div>劑型：<b>${esc(formName(d))}</b></div>`:''}<div>Class：<b>${esc(d.sec)}</b></div>${d.dose?`<div>Strength：<b>${esc(d.dose)}</b></div>`:''}${d.use?`<div>用途：${esc(d.use)}</div>`:''}${d.rem?`<div>備註：${esc(d.rem)}</div>`:''}${offBox(d)}</div>`:''}
+  <div class="row">${st.checked?`${LB[d.id]?'<button class="btn ghost" id="lblbtn" style="flex:1">🏷 Label</button>':''}${hasMoa(d)?'<button class="btn ghost" id="moabtn" style="flex:1">🎞 MOA</button>':''}${hasCs(d)?'<button class="btn ghost" id="csbtn" style="flex:1">🧑‍⚕️ 講解</button>':''}<button class="btn ghost" id="aibtn" style="flex:1">🤖 問 AI</button><button class="btn" id="nx" style="flex:2;padding:16px;font-size:17px">下一題 →</button>`:`<button class="btn" id="chk" style="flex:2">核對</button><button class="btn warn" id="hn" style="flex:1">💡 提示${st.hint?` (${st.hint}/4)`:''}</button><button class="btn ghost" id="sh" style="flex:1">Show me</button>`}</div></div>`;
+  const first=$('#in_'+A[0]);if(first&&!st.checked)setTimeout(()=>{try{first.focus()}catch(e){}},50);
+  document.querySelectorAll('.field input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#chk')&&$('#chk').click()}}));
+  if(st.checked){const lbb=$('#lblbtn');if(lbb)lbb.onclick=()=>openLabel(d);const mbb=$('#moabtn');if(mbb)mbb.onclick=()=>{closeLabel();openMoa(d,0)};const cbb=$('#csbtn');if(cbb)cbb.onclick=()=>{closeLabel();closeMoa();openCounsel(d)};const aib=$('#aibtn');if(aib)aib.onclick=()=>askAIQuiz(d);const nx=$('#nx');nx.onclick=()=>{closeLabel();closeMoa();closeCounsel();st.i++;st.res=null;st.hint=0;st.checked=false;renderQuiz()};try{nx.focus()}catch(e){}}
+  else{
+    $('#chk').onclick=()=>check(d);
+    $('#hn').onclick=()=>{if(st.hint<4)st.hint++;keepInputs();renderQuiz();restoreInputs()};
+    $('#sh').onclick=()=>{const v=k=>($('#in_'+k)||{}).value||'';st.typed={br:v('br'),gen:v('gen'),form:v('form'),dose:v('dose'),cls:v('cls')};st.res={};A.forEach(k=>st.res[k]=false);st.checked=true;finish(d,false,true);renderQuiz();popAfter(d)};
+  }
+  wirePhotos(d);
+  restoreInputs()}
+let saved={};
+function keepInputs(){['br','gen','form','dose','cls'].forEach(k=>{const e=$('#in_'+k);if(e)saved[k]=e.value})}
+function restoreInputs(){['br','gen','form','dose','cls'].forEach(k=>{const e=$('#in_'+k);if(e&&saved[k]!=null&&!st.checked)e.value=saved[k]});if(st.checked||!st.hint)saved={}}
+function check(d){
+  const A=askedFields(d),v=k=>($('#in_'+k)||{}).value||'';
+  st.typed={br:v('br'),gen:v('gen'),form:v('form'),dose:v('dose'),cls:v('cls')};
+  st.res={};A.forEach(k=>{st.res[k]=k==='br'?brandOK(st.typed.br,d):k==='gen'?genOK(st.typed.gen,d.gen):k==='cls'?clsOK(st.typed.cls,d.sec):k==='form'?formOK(st.typed.form,d):strOK(st.typed.dose,d.dose)});
+  st.checked=true;saved={};
+  const n=A.filter(k=>st.res[k]).length;
+  finish(d,n===A.length&&!st.hint,false);st.score+=n;renderQuiz();popAfter(d)}
+function finish(d,perfect,shown){
+  const s=S.stat[d.id]||{n:0,ok:0};s.n++;if(perfect)s.ok++;s.last=Date.now();S.stat[d.id]=s;S.days=S.days||[];{const _t=todayStr();if(!S.days.includes(_t)){S.days.push(_t);if(S.days.length>400)S.days.shift()}}
+  if(perfect){S.review=S.review.filter(x=>x!==d.id)}else{if(!S.review.includes(d.id))S.review.push(d.id);st.wrong.push(d);
+    // re-queue a few cards later
+    if(!d._rq){d._rq=1;const at=Math.min(st.q.length,st.i+4);st.q.splice(at,0,Object.assign({},d,{_show:st.ask==='rand'?(d._show==='br'?'gen':'br'):d._show,_rq:1}))}}
+  store.set(S)}
+function summary(){
+  const w=[...new Map(st.wrong.map(d=>[d.id,d])).values()];
+  $('#view').innerHTML=`<div class="panel sum"><div>完成 🎉</div><div class="n">${st.score}</div><div class="note">合共答啱嘅格數</div>
+  ${w.length?`<h2 style="margin-top:22px;text-align:left">要重溫（${w.length}）</h2><div class="tbwrap"><table class="tbl"><tr><th>Brand</th><th>Generic</th><th>Strength</th><th>Class</th></tr>${w.map(d=>`<tr><td><b>${esc(d.cm)}</b></td><td>${esc(d.gen)}</td><td>${esc(d.dose)}</td><td>${esc(d.sec)}</td></tr>`).join('')}</table></div>`:'<p>全部答啱，勁！</p>'}
+  <div class="row" style="margin-top:18px"><button class="btn" id="again" style="flex:1">再做一次</button><button class="btn ghost" id="back" style="flex:1">返回</button></div></div>`;
+  $('#again').onclick=()=>{startQuiz();renderAll()};$('#back').onclick=()=>{resetQuiz();renderAll()}}
+
+/* ---------- table ---------- */
+function renderTable(){
+  const v=$('#view');if(!st.chap){v.innerHTML='<div class="panel empty">先揀一個章節 ☝️</div>';return}
+  const p=D.filter(d=>d.ch===st.chap&&(!st.secs.size||st.secs.has(d.sec)));
+  const col=cc(st.chap);let cur=null,rows='';
+  p.forEach(d=>{if(d.sec!==cur){cur=d.sec;rows+=`<tr class="sech" style="--c:${col[0]}"><td colspan="6">${esc(cur)}</td></tr>`}
+    const m=(k,t)=>`<td><span class="${st.tmask[k]?'m':''}">${esc(t)}</span></td>`;
+    rows+=`<tr>${m('br',d.cm+(d.br&&norm(d.br)!==norm(d.cm)?' / '+d.br:''))}${m('gen',d.gen)}${m('dose',d.dose)}<td>${esc(d.form)}</td><td>${esc(d.use)}</td><td>${PH.cache[pk(d,'box')]||PH.cache[pk(d,'pill')]?'🖼 ':''}<a class="lk" target="_blank" rel="noopener" href="${boxQ(d)}">盒</a> · <a class="lk" target="_blank" rel="noopener" href="${pillQ(d)}">丸</a></td></tr>`});
+  v.innerHTML=`<div class="panel"><h2>對比表（${p.length}）</h2>
+  <div class="eg"><button class="chip ${st.tmask.br?'on':''}" data-k="br">遮 Brand</button><button class="chip ${st.tmask.gen?'on':''}" data-k="gen">遮 Generic</button><button class="chip ${st.tmask.dose?'on':''}" data-k="dose">遮 Strength</button></div>
+  <p class="note">㩒住被遮嘅格仔就會顯示答案，用嚟自我測試。</p>
+  <div class="tbwrap"><table class="tbl"><tr><th>Brand</th><th>Generic</th><th>Strength</th><th>劑型</th><th>用途</th><th>搵相</th></tr>${rows}</table></div></div>`;
+  v.querySelectorAll('.eg .chip').forEach(b=>b.onclick=()=>{st.tmask[b.dataset.k]=!st.tmask[b.dataset.k];renderTable()});
+  v.querySelectorAll('.m').forEach(e=>e.onclick=()=>e.classList.toggle('show'))}
+
+/* ---------- progress ---------- */
+function renderProg(){
+  const v=$('#view');
+  const rows=CHAPS.map((c,i)=>{const all=D.filter(d=>d.ch===c),seen=all.filter(d=>S.stat[d.id]),ok=all.filter(d=>S.stat[d.id]&&S.stat[d.id].ok>0),rv=all.filter(d=>S.review.includes(d.id));
+    const p=PAL[i%PAL.length];return `<div style="margin:0 0 14px"><div class="meta" style="margin:0 0 4px"><b style="color:var(--ink)">${esc(c)}</b><span>${ok.length}/${all.length} 記得 · ${rv.length} 錯題</span></div><div class="bar" style="margin:0;background:${p[0]}"><i style="width:${all.length?ok.length/all.length*100:0}%;background:${p[1]}"></i></div></div>`}).join('');
+  v.innerHTML=`<div class="panel"><h2>各章進度</h2>${rows}<p class="note">已上載相片：${Object.keys(PH.cache).length} 張${PH.ok?'':'（呢個瀏覽器唔俾儲存相片，重新整理後會消失）'}。進度同相片只儲存喺呢部裝置嘅瀏覽器，換機或清除瀏覽資料就會冇。</p>
+  <button class="btn ghost" id="rs">清除進度</button></div>`;
+  $('#rs').onclick=()=>{if($('#rs').dataset.s){S={stat:{},review:[]};store.set(S);renderProg()}else{$('#rs').dataset.s=1;$('#rs').textContent='再㩒一次確認清除'}}}
+
+/* ---------- AI 導師 (DeepSeek) ---------- */
+const AIK='funfun.ai.v1',AIURL='https://api.deepseek.com/chat/completions';
+const AI={cfg:{key:'',model:'deepseek-chat',mode:'local'},msgs:[],busy:false,ctl:null,drug:null};
+try{const j=JSON.parse(localStorage.getItem(AIK)||'{}');if(j.cfg)AI.cfg=Object.assign(AI.cfg,j.cfg);if(Array.isArray(j.msgs))AI.msgs=j.msgs.filter(m=>m&&m.content)}catch(e){}
+function aiSave(){try{localStorage.setItem(AIK,JSON.stringify({cfg:AI.cfg,msgs:AI.msgs.slice(-40)}))}catch(e){}}
+function drugCard(d){const L=LB[d.id]||{},C=CS[d.id]||{},B=bm(d),off=(OFFL&&OFFL[d.id])||[];
+  const o=[`Brand: ${d.cm}${d.br&&norm(d.br)!==norm(d.cm)?'（配藥 brand: '+d.br+'）':''}`,`Generic: ${d.gen}`,`Strength: ${d.dose||'-'}`,`劑型: ${formName(d)||d.form||'-'}`,`Class: ${d.ch} > ${d.sec}`];
+  if(d.fc)o.push('Category: '+d.fc);if(d.use)o.push('用途: '+d.use);if(d.rem)o.push('備註: '+d.rem);
+  if(L.se)o.push(`Label: ${L.se}（${L.sz||''}）`+(L.we?`；${L.we}（${L.wz||''}）`:''));
+  if(L.c&&L.c.length)o.push('輔導重點: '+L.c.map(x=>x[1]||x[0]).join('；'));
+  if(C.s&&C.s.length)o.push('常見副作用: '+C.s.join('；'));if(C.a&&C.a.length)o.push('要注意: '+C.a.join('；'));
+  if(B&&(B.z||B.e))o.push('常用劑量: '+(B.z||B.e));if(off.length)o.push('Off-label: '+off.join('；'));
+  return o.join('\n')}
+function aiFind(t){const m=new Map();(t.match(/[A-Za-z][A-Za-z-]{3,}/g)||[]).forEach(w=>{srchRun(w).slice(0,3).forEach(d=>{if(srchScore(d,w)>=60&&!m.has(d.id))m.set(d.id,d)})});return [...m.values()].slice(0,4)}
+function aiSys(x){return `你係「Fun Fun 配藥員」app 入面嘅 AI 配藥導師，學生係香港讀配藥（dispensing）嘅學生。
+規則：
+- 用香港廣東話（繁體中文）回答；藥名、劑型、Class 用英文。
+- 優先根據下面「App 藥物資料」（來自 Common Drug List）回答；如果同你所知唔同，要講明，叫學生核實。
+- 教得短而清楚：重點用列點；多用記憶口訣、藥名字根（例如 -olol = beta blocker）、同相似藥比較。
+- 學生叫你出題就一次出一題，等佢答完先核對同解釋，再出下一題。
+- 只供學習用途；唔好俾個人用藥建議，涉及真實病人要叫佢問藥劑師或醫生。
+- 唔知就話唔知，唔好作。${x?'\n\nApp 藥物資料：\n'+x:''}`}
+function aiErr(s,m){return s===401?'API key 唔啱，請喺「⚙️ 設定」重新輸入。':s===402?'DeepSeek 帳戶餘額不足，請去 platform.deepseek.com 增值。':s===429?'用得太密，等一陣再試。':s>=500?'DeepSeek 伺服器暫時有問題，遲啲再試。':('出錯（'+s+'）'+(m?'：'+m:''))}
+function pickN(a,n){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
+function aiQuick(){const d=AI.drug;
+  if(d){const n=d.cm,g=genClean(d.gen);return [['📖 講解呢隻藥',`用簡單方法講解 ${n}（${g} ${d.dose||''}）：用途、MOA、點樣記住 brand 同 generic。`],['🧠 教我點記',`俾一個記憶口訣，等我記住 ${n} = ${g}，同埋佢屬於邊個 class。`],['🗣 病人輔導',`示範配藥員點樣向病人講解 ${n}：點食、副作用、要注意咩（用廣東話對白）。`],['❓ 考我',`就 ${n} 同佢同類嘅藥考我 3 題，一次問一題。`]]}
+  return [['🎯 考我 Brand ↔ Generic','用下面 App 藥物資料嘅藥考我：一次一題，有時俾 brand 叫我答 generic，有時倒轉。',()=>pickN(D.filter(x=>!st.chap||x.ch===st.chap),6)],['❌ 解釋我嘅錯題','睇吓我最近答錯嘅藥，幫我分組、比較，同教我點記。'],['🔤 藥名字尾','教我常見 generic 名字尾（例如 -olol、-pril、-sartan、-statin）同代表咩 class，每個舉 app 入面嘅例子。'],['💊 處方簡寫','解釋配藥常見簡寫：tab、cap、SR、MR、EC、SL、PRN、BD、TDS、QID、Q4H。']]}
+function md(s){const h=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/(^|[^*\w])\*([^*\n]+?)\*(?!\*)/g,'$1<i>$2</i>');
+  return h.split('\n').map(l=>{if(/^#{1,4}\s/.test(l))return '<h4>'+l.replace(/^#+\s/,'')+'</h4>';if(/^\s*[-*•]\s+/.test(l))return '<li>'+l.replace(/^\s*[-*•]\s+/,'')+'</li>';if(/^\s*\d+[.)]\s+/.test(l))return '<li class="ol">'+l.trim()+'</li>';if(/^\s*(---|\*\*\*)\s*$/.test(l))return '<hr>';return l.trim()?'<p>'+l+'</p>':''}).join('')}
+function aiNear(){return innerHeight+scrollY>=document.body.scrollHeight-260}
+function aiScroll(force){if(force||aiNear())window.scrollTo(0,document.body.scrollHeight)}
+function aiBubble(m,i){if(m.role==='user')return `<div class="ai-m me">${esc(m.content).replace(/\n/g,'<br>')}</div>`;
+  return `<div class="ai-m bot" id="aim${i}">${m.content?md(m.content):`<span class="ai-dots">${m.think?'🧠 諗緊…':'打緊字…'}</span>`}</div>`}
+function renderAIMsgs(){const l=$('#ailog');if(!l)return;
+  l.innerHTML=AI.msgs.length?AI.msgs.map(aiBubble).join(''):`<div class="ai-empty">👋 我係你嘅 AI 配藥導師${AI.cfg.mode==='ds'?'（DeepSeek）':'（離線版）'}。<br>可以問我藥物用途、副作用、MOA、點分 brand / generic，或者打「考我」。<br><small>${AI.cfg.mode==='ds'?'我會參考 app 入面 '+D.length+' 隻藥嘅資料。':'唔使上網、唔使 key；知識庫：'+D.length+' 隻藥 · '+(KB.qa||[]).length+' 條問答 · '+Object.keys(KB.tips||{}).length+' 個口訣'}</small></div>`;
+  const b=$('#aisend');if(b)b.textContent=AI.busy?'⏹':'➤';aiScroll(true)}
+function aiPaint(m){const el=$('#aim'+AI.msgs.indexOf(m));if(el)el.innerHTML=m.content?md(m.content):'<span class="ai-dots">🧠 諗緊…</span>';aiScroll(false)}
+async function aiSend(text,more){if(AI.cfg.mode!=='ds')return localSend(text);text=(text||'').trim();if(!text||AI.busy)return;
+  if(!AI.cfg.key){const c=$('#aicfg');if(c){c.hidden=false;const k=$('#aikey');k&&k.focus()}AI.msgs.push({role:'assistant',content:'請先喺上面輸入你嘅 DeepSeek API key，㩒「儲存」，之後就可以問我。',local:1});renderAIMsgs();return}
+  AI.msgs.push({role:'user',content:text});const bot={role:'assistant',content:''};AI.msgs.push(bot);AI.busy=true;renderAIMsgs();
+  const ctx=[];if(AI.drug)ctx.push(AI.drug);(more||[]).concat(aiFind(text)).forEach(d=>{if(d&&!ctx.includes(d))ctx.push(d)});
+  let x=ctx.slice(0,8).map(drugCard).join('\n---\n');
+  if(/錯題|答錯|做錯|wrong/i.test(text)){const w=S.review.map(id=>D[id]).filter(Boolean).slice(-15);x+=(x?'\n---\n':'')+(w.length?'學生最近答錯嘅藥：\n'+w.map(d=>`${d.cm} = ${genClean(d.gen)} ${d.dose||''}（${d.sec}）`).join('\n'):'學生暫時未有錯題紀錄。')}
+  const hist=AI.msgs.slice(0,-1).filter(m=>!m.local&&m.content).slice(-12).map(m=>({role:m.role,content:m.content}));
+  AI.ctl=new AbortController();
+  try{const r=await fetch(AIURL,{method:'POST',signal:AI.ctl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+AI.cfg.key},body:JSON.stringify({model:AI.cfg.model||'deepseek-chat',stream:true,messages:[{role:'system',content:aiSys(x)}].concat(hist)})});
+    if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&j.error.message)||''}catch(e){}throw new Error(aiErr(r.status,m))}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith('data:'))continue;const p=ln.slice(5).trim();if(p==='[DONE]')continue;
+        try{const dl=(JSON.parse(p).choices[0]||{}).delta||{};if(dl.reasoning_content)bot.think=1;if(dl.content)bot.content+=dl.content}catch(e){}}
+      aiPaint(bot)}
+  }catch(e){if(e.name==='AbortError')bot.content+=(bot.content?'\n\n':'')+'（已停止）';
+    else bot.content=(bot.content?bot.content+'\n\n':'')+'⚠️ '+(e.message&&!/fetch|network|load failed/i.test(e.message)?e.message:'連唔到 DeepSeek，請檢查網絡（AI 導師要上網先用到）。')}
+  AI.busy=false;AI.ctl=null;if(!bot.content)bot.content='（冇回覆）';aiSave();if(st.tab==='ai')renderAIMsgs()}
+function renderAI(){const v=$('#view'),has=!!AI.cfg.key,Q=aiQuick(),ds=AI.cfg.mode==='ds';
+  v.innerHTML=`<div class="panel ai">
+  <div class="ai-hd"><div><b>🤖 AI 配藥導師</b><small>${ds?'DeepSeek · 要上網':'離線版 · 免費 · 唔使上網'}</small></div>${ds?`<button class="chip" id="aiset">${has?'⚙️ 設定':'🔑 輸入 key'}</button>`:''}</div>
+  <div class="ai-mode"><button class="${ds?'':'on'}" data-mode="local" type="button">📴 離線 AI</button><button class="${ds?'on':''}" data-mode="ds" type="button">🌐 DeepSeek</button></div>
+  ${ds?`<div id="aicfg" class="ai-cfg" ${has?'hidden':''}>
+   <label for="aikey">DeepSeek API key</label><div class="irow"><input id="aikey" type="password" placeholder="sk-…" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(AI.cfg.key)}"><button class="btn" id="aisave" type="button">儲存</button></div>
+   <label style="margin-top:12px">模型</label><div class="eg" style="margin:0"><button class="chip ${AI.cfg.model!=='deepseek-reasoner'?'on':''}" data-m="deepseek-chat" type="button">⚡ deepseek-chat（快）</button><button class="chip ${AI.cfg.model==='deepseek-reasoner'?'on':''}" data-m="deepseek-reasoner" type="button">🧠 deepseek-reasoner（諗深啲）</button></div>
+   <p class="note" style="margin:10px 0 0">去 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com</a> 申請 key（要先增值）。Key 只會儲喺呢部機，唔會放入 app 嘅程式碼；唔好將 key 俾人。</p>
+   ${has?'<button class="chip" id="aidel" type="button" style="margin-top:10px">🗑 刪除 key</button>':''}
+  </div>`:''}
+  ${AI.drug?`<div class="ai-ctx">📌 而家討論：<b>${esc(AI.drug.cm)}</b>&nbsp;${esc(AI.drug.dose||'')}<button id="aictx" type="button" aria-label="唔再討論呢隻藥">✕</button></div>`:''}
+  <div class="ai-log" id="ailog"></div>
+  <div class="eg ai-q">${Q.map((q,i)=>`<button class="chip" data-q="${i}" type="button">${esc(q[0])}</button>`).join('')}</div>
+  <form class="ai-in" id="aiform"><textarea id="aitxt" rows="1" placeholder="問我任何配藥問題…"></textarea><button class="btn" id="aisend" type="submit" aria-label="傳送">${AI.busy?'⏹':'➤'}</button></form>
+  <div class="row" style="justify-content:space-between;margin-top:6px"><span class="note">AI 會出錯，只供學習，唔可以用嚟配藥。</span><button class="chip" id="aiclr" type="button">清除對話</button></div></div>`;
+  v.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(AI.busy)return;AI.cfg.mode=b.dataset.mode;LQ.on=false;aiSave();renderAI()});
+  if(ds){$('#aiset').onclick=()=>{const c=$('#aicfg');c.hidden=!c.hidden};
+  $('#aisave').onclick=()=>{AI.cfg.key=$('#aikey').value.trim();AI.msgs=AI.msgs.filter(m=>!m.local);aiSave();renderAI()};
+  $('#aikey').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#aisave').click()}}}
+  v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{AI.cfg.model=b.dataset.m;aiSave();v.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b))});
+  const dl=$('#aidel');if(dl)dl.onclick=()=>{AI.cfg.key='';aiSave();renderAI()};
+  const cx=$('#aictx');if(cx)cx.onclick=()=>{AI.drug=null;renderAI()};
+  v.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=Q[+b.dataset.q];aiSend(q[1],q[2]?q[2]():[])});
+  const ta=$('#aitxt');ta.oninput=()=>{ta.style.height='auto';ta.style.height=Math.min(140,ta.scrollHeight)+'px'};
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#aiform').requestSubmit()}};
+  $('#aiform').onsubmit=e=>{e.preventDefault();if(AI.busy){AI.ctl&&AI.ctl.abort();return}const t=ta.value;ta.value='';ta.style.height='auto';aiSend(t)};
+  $('#aiclr').onclick=()=>{if(AI.busy)return;AI.msgs=[];aiSave();renderAIMsgs()};
+  renderAIMsgs()}
+function askAI(d,q){AI.drug=d||null;closeLabel();closeMoa();closeCounsel();closeSrch();st.tab='ai';renderAll();if(q)aiSend(q)}
+function askAIQuiz(d){if(AI.cfg.mode!=='ds')return askAI(d,`講解 ${d.cm}：用途、class、點記`);const A=askedFields(d),bad=A.filter(k=>st.res&&st.res[k]===false),ans={br:d.cm,gen:d.gen,form:formName(d),dose:d.dose,cls:d.sec};
+  askAI(d,bad.length?`我啱啱做 ${d.cm} 呢題答錯咗：`+bad.map(k=>`${NAMEL[k]} 我答「${(st.typed&&st.typed[k])||'冇答'}」，正確係「${ans[k]}」`).join('；')+'。請解釋點分，同教我點記。':`我啱啱答啱 ${d.cm}，再教我呢隻藥嘅重點，同埋容易撈亂嘅相似藥。`)}
+
+
+/* ---------- 離線 AI（本機規則 + ai_kb.json 知識庫，唔使上網） ---------- */
+let KB={qa:[],tips:{},stems:[],abbr:[]};
+fetch('ai_kb.json').then(r=>r.ok?r.json():null).then(j=>{if(j)KB=Object.assign(KB,j);if(st.tab==='ai'&&!AI.msgs.length)renderAIMsgs()}).catch(()=>{});
+const LQ={on:false,pool:[],d:null,ask:'br',n:0,ok:0,last:null};
+const bigr=s=>{s=(s||'').toLowerCase().replace(/[^a-z0-9㐀-鿿]/g,'');const o=new Set();for(let i=0;i<s.length-1;i++)o.add(s.slice(i,i+2));if(s.length===1)o.add(s);return o};
+function sim(a,b){if(!a.size||!b.size)return 0;let n=0;a.forEach(x=>{if(b.has(x))n++});return n/Math.sqrt(a.size*b.size)}
+const IN={
+  quiz:/考我|出題|quiz|測驗|test me/i,stop:/^(停|停止|唔玩|結束|stop|quit|exit)\s*$/i,wrong:/錯題|答錯|做錯|wrong/i,
+  stem:/字尾|字根|suffix|stem/i,abbr:/簡寫|縮寫|abbreviation/i,cmp:/分別|比較|唔同|\bvs\b|difference|compare/i,
+  se:/副作用|side ?effects?|adverse|不良反應/i,how:/點食|點用|點樣用|劑量|幾多粒|幾時食|服用|dose|dosage|how to take|label|標籤/i,
+  warn:/注意|避免|唔可以|警告|禁忌|caution|avoid|warning|輔導|counsel/i,use:/用途|有咩用|用嚟|做咩|治療|indication|\buse\b|\bfor what\b/i,
+  cls:/class|類|屬於/i,moa:/\bmoa\b|機制|點work|點樣起作用|作用原理|mechanism/i,name:/generic|學名|brand|商品名|即係|係咩藥|叫咩/i,
+  str:/規格|劑型|strength|幾多mg|\bsize\b|有咩form/i,off:/off.?label|其他用途/i,tip:/點記|記法|口訣|記住|memory|mnemonic/i,
+  hi:/^(hi|hello|hey|你好|哈囉|早晨|午安|晚安)/i,help:/help|識做咩|點用你|可以問咩/i};
+const FACT=['name','str','cls','use','moa','how','se','warn','off','tip'];
+const STOPW=new Set('what which side effect effects dose dosage class tablet tablets capsule capsules brand generic label moa test quiz mechanism difference compare with and the for how take use uses about drug drugs stop hello help memory suffix stem sodium hydrochloride potassium calcium please tell explain teach this that does mean name names form forms strength'.split(' '));
+let LMISS=[];
+function laDrugs(t){LMISS=[];const m=new Map(),ab=new Set((KB.abbr||[]).map(a=>a[0].toLowerCase()));
+  (t.match(/[A-Za-z][A-Za-z0-9-]{2,}/g)||[]).forEach(w=>{const lw=w.toLowerCase();if(STOPW.has(lw)||ab.has(lw)||w.length<4)return;
+    const d=srchRun(w)[0],sc=d?srchScore(d,w):0;if(sc>=(w.length<6?80:60)){if(!m.has(gkey(d)))m.set(gkey(d),d)}else LMISS.push(w)});
+  return [...m.values()].slice(0,3)}
+const gname=d=>genClean(d.gen);
+const head=d=>`📌 **${d.cm}**（${gname(d)}）${d.dose?' '+d.dose:''} ${formName(d)||d.form||''}`;
+const ul=a=>a.map(x=>'- '+x).join('\n');
+function laStemOf(d){const ws=gname(d).toLowerCase().split(/\s+/);return (KB.stems||[]).find(s=>ws.some(w=>s.s==='cef'?w.startsWith('cef'):w.endsWith(s.s)))}
+function laTip(d){if(KB.tips&&KB.tips[d.id])return KB.tips[d.id];const s=laStemOf(d);
+  if(s)return `Generic 字尾 **-${s.s}** ＝ ${s.zh}（${s.cls}）。見到 ${gname(d)} 就諗起呢個 class。`;
+  return d.use?`將 brand 同用途連埋一齊記：「**${d.cm}** → ${d.use}」，再讀三次 generic「${gname(d)}」。`:`將 **${d.cm}** 同 **${gname(d)}** 寫喺同一張 flashcard 嘅兩面，每日翻一次。`}
+function laMoa(d){const r=MOA.drug&&MOA.drug[d.id];if(!r)return '**MOA：** app 暫時未有呢隻藥嘅 MOA 資料。';
+  return '**MOA：**\n'+r.m.map(k=>{const M=MOA.mech[k];return M?`- **${M.t}**：作用喺 ${M.tg}。${M.w||''}${M.cl?`\n  臨床重點：${M.cl}`:''}`:''}).filter(Boolean).join('\n')+(r.x?`\n💡 ${r.x}`:'')}
+function laOne(d,it){const L=LB[d.id]||{},C=CS[d.id]||{},B=bm(d),all=!it.length,o=[head(d)];
+  if(all||it.includes('name'))o.push(`**Brand：** ${d.cm}${d.br&&norm(d.br)!==norm(d.cm)?'（配藥 brand：'+d.br+'）':''}\n**Generic：** ${d.gen}`);
+  if(it.includes('str')){const same=D.filter(x=>gkey(x)===gkey(d));o.push('**規格 / 劑型：**\n'+ul([...new Set(same.map(x=>`${x.cm} ${x.dose||''} ${formName(x)||x.form||''}`))]))}
+  if(all||it.includes('cls'))o.push(`**Class：** ${d.sec}（${chapName(d.ch)}）`);
+  if(all||it.includes('use'))o.push(`**用途：** ${d.use||'app 資料未有'}`);
+  if(it.includes('moa'))o.push(laMoa(d));
+  if(it.includes('how'))o.push(`**點食：** ${(B&&B.z)||L.sz||'按醫生處方'}${L.wz&&L.wz!==L.sz?'（'+L.wz+'）':''}${L.se?`\n- Label：${L.se}`:''}`);
+  if(it.includes('se'))o.push(C.s&&C.s.length?'**常見副作用：**\n'+ul(C.s):'**副作用：** app 資料未有');
+  if(it.includes('warn')){const w=[...(C.a||[]),...(L.c||[]).map(x=>x[1]||x[0])];o.push(w.length?'**要注意：**\n'+ul([...new Set(w)]):'**要注意：** app 資料未有')}
+  if(it.includes('off')){const f=(OFFL&&OFFL[d.id])||[];o.push(f.length?'**Off-label：**\n'+ul(f):'**Off-label：** 未有常見 off-label 用途')}
+  if(all&&d.rem)o.push(`**備註：** ${d.rem}`);
+  if(all||it.includes('tip'))o.push(`🧠 **點記：** ${laTip(d)}`);
+  if(all)o.push(`你仲可以問：「${d.cm} 副作用」「${d.cm} 點食」「${d.cm} MOA」，或者「考我」。`);
+  return o.join('\n\n')}
+function laCmp(a,b){const r=(l,f)=>`- **${l}：** ${f(a)||'—'} ｜ ${f(b)||'—'}`;
+  return `⚖️ **${a.cm} vs ${b.cm}**\n`+[r('Generic',gname),r('Strength',d=>d.dose),r('劑型',d=>formName(d)||d.form),r('Class',d=>d.sec),r('用途',d=>d.use)].join('\n')+
+    '\n\n'+(a.sec===b.sec?`兩隻都屬 **${a.sec}**，作用相似；配藥時要分清 brand、generic 同 strength。`:`兩隻屬唔同 class，用途唔同，唔可以互相代替。`)+`\n\n🧠 ${a.cm}：${laTip(a)}\n🧠 ${b.cm}：${laTip(b)}`}
+function laQ(){const d=LQ.pool[LQ.n];LQ.d=d;LQ.ask=Math.random()<.5?'br':'gen';
+  return `**第 ${LQ.n+1} / ${LQ.pool.length} 題：** `+(LQ.ask==='br'?`Generic **${gname(d)}** 嘅 brand 係咩？`:`Brand **${d.cm}** 嘅 generic 係咩？`)+(d.dose?`（${d.dose} ${formName(d)||d.form||''}）`:'')}
+function laQuizStart(d,wr){let base=wr?S.review.map(id=>D[id]).filter(Boolean):d?D.filter(x=>x.sec===d.sec):D.filter(x=>!st.chap||x.ch===st.chap);
+  if(base.length<3)base=d?D.filter(x=>x.ch===d.ch):D;LQ.on=true;LQ.pool=pickN(base,Math.min(10,base.length));LQ.n=0;LQ.ok=0;
+  return `🎯 開始測驗${wr?'（錯題）':d?`（${d.sec}）`:''}！打答案就得，打「停」隨時結束。\n\n`+laQ()}
+function laAns(t){const d=LQ.d,ok=LQ.ask==='br'?brandOK(t,d):genOK(t,d.gen);
+  if(ok)LQ.ok++;else if(!S.review.includes(d.id)){S.review.push(d.id);store.set(S)}
+  let r=(ok?'✅ 啱！':'❌ 唔啱。')+` **${d.cm}** = **${gname(d)}**`+(ok?'':`\n🧠 ${laTip(d)}`);LQ.last=d;LQ.n++;
+  if(LQ.n>=LQ.pool.length){LQ.on=false;r+=`\n\n🏁 完成！**${LQ.ok} / ${LQ.pool.length}** 題答啱。${LQ.ok<LQ.pool.length?'答錯嘅已經加入錯題。':'全部答啱，勁！'}`}else r+='\n\n'+laQ();return r}
+function laStems(t){const A=KB.stems||[];if(!A.length)return '知識庫未有字尾資料，請用訓練程式建立 ai_kb.json。';
+  const ws=(t.toLowerCase().match(/[a-z]{3,}/g)||[]);const hit=A.filter(s=>ws.some(w=>w===s.s||(w.length>s.s.length+2&&(s.s==='cef'?w.startsWith('cef'):w.endsWith(s.s)))));
+  const L=hit.length?hit:A;return (hit.length?'':'**常見 generic 字尾（打「-olol 係咩」可以只睇一個）：**\n')+ul(L.map(s=>`**-${s.s}** → ${s.zh}（${s.cls}）${s.ex&&s.ex.length?`\n  例：${s.ex.slice(0,3).join('、')}`:''}`))}
+function laAbbrHit(t){return (KB.abbr||[]).filter(a=>new RegExp('(^|[^A-Za-z])'+a[0]+'(?![A-Za-z])',a[0]===a[0].toUpperCase()&&a[0].length<=3?'':'i').test(t))}
+function laAbbr(t){const h=laAbbrHit(t),L=h.length?h:(KB.abbr||[]);if(!L.length)return '知識庫未有簡寫資料。';return (h.length?'':'**處方 / 劑型常見簡寫：**\n')+ul(L.map(a=>`**${a[0]}** = ${a[1]}${a[2]?'（'+a[2]+'）':''}`))}
+function laWrong(){const w=S.review.map(id=>D[id]).filter(Boolean);if(!w.length)return '你暫時未有錯題 🎉 去「出題」做幾題，或者打「考我」。';
+  const g={};w.slice(-40).forEach(d=>{(g[d.sec]=g[d.sec]||[]).push(d)});
+  return `你有 **${w.length}** 隻錯題，按 class 分組（同一組一齊溫最易記）：\n`+Object.keys(g).map(s=>`### ${s}\n`+ul(g[s].map(d=>`**${d.cm}** = ${gname(d)} ${d.dose||''}`))).join('\n')+'\n\n打「**用錯題考我**」，我就淨係考呢啲。'}
+function laQA(t){const q=bigr(t);let best=null,bs=0;(KB.qa||[]).forEach(x=>{if(!x._b)x._b=bigr(x.q);const s=sim(q,x._b);if(s>bs){bs=s;best=x}});return best?{x:best,s:bs}:null}
+function laHelp(){return '你可以咁問我：\n- **Lasix 副作用**、**Norvasc 點食**、**amlodipine MOA**\n- **Lasix 同 Aldactone 有咩分別**\n- **Lipitor 點記**、**Zocor 有咩規格**\n- **考我**、**用錯題考我**、**解釋我嘅錯題**\n- **藥名字尾**、**-olol 係咩**、**TDS 係咩**\n\n想我識答更多？用訓練程式加問答（或者用 Gemini 生成），或者轉用 🌐 DeepSeek。'}
+function laReply(t){t=(t||'').trim();const it=Object.keys(IN).filter(k=>IN[k].test(t));
+  if(LQ.on){if(IN.stop.test(t)){LQ.on=false;return `已結束測驗：${LQ.ok} / ${LQ.n} 題答啱。`}return laAns(t)}
+  const qa=laQA(t);if(qa&&qa.s>=0.62)return qa.x.a;
+  let ds=laDrugs(t);const f=it.filter(k=>FACT.includes(k));
+  if(!ds.length&&!it.some(k=>['stem','abbr','wrong','hi','help'].includes(k))){if(AI.drug)ds=[AI.drug];else if(LQ.last&&f.length)ds=[LQ.last]}
+  if(it.includes('quiz'))return laQuizStart(ds[0]||null,it.includes('wrong'));
+  if(it.includes('wrong'))return laWrong();
+  if(it.includes('stem')||/(^|\s)-[a-z]{3,}/i.test(t))return laStems(t);
+  if(it.includes('abbr')||(t.length<=14&&laAbbrHit(t).length))return laAbbr(t);
+  if(ds.length>=2&&(it.includes('cmp')||!f.length))return laCmp(ds[0],ds[1]);
+  if(ds.length){LQ.last=ds[0];const miss=LMISS.length?`⚠️ app 嘅藥物名單入面搵唔到「${LMISS.join('、')}」，可能唔喺 Common Drug List，或者串錯。\n\n`:'';return miss+ds.map(d=>laOne(d,f)).join('\n\n---\n\n')}
+  if(qa&&qa.s>=0.4)return qa.x.a;
+  if(it.includes('hi'))return '你好！👋 我係離線 AI 配藥導師。打藥名（例如 Lasix）加你想知嘅嘢，或者打「考我」。';
+  if(it.includes('help')||!t)return laHelp();
+  return '🙇 我呢個離線 AI 仲未識答呢條。\n\n'+laHelp()}
+function localSend(text){text=(text||'').trim();if(!text||AI.busy)return;AI.msgs.push({role:'user',content:text});
+  let a;try{a=laReply(text)}catch(e){a='⚠️ 離線 AI 出錯：'+e.message}
+  const bot={role:'assistant',content:'',off:1};AI.msgs.push(bot);AI.busy=true;renderAIMsgs();
+  setTimeout(()=>{bot.content=a;AI.busy=false;aiSave();if(st.tab==='ai')renderAIMsgs()},300)}
+
+
+/* ---------- main ---------- */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#srchbtn'))openSearch('')});
+
+const todayStr=()=>{const t=new Date();return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()};
+function streak(){const ds=new Set(S.days||[]);let c=0,t=new Date();if(!ds.has(todayStr()))t.setDate(t.getDate()-1);for(;;){const k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();if(ds.has(k)){c++;t.setDate(t.getDate()-1)}else break}return c}
+function mastered(){return D.filter(d=>S.stat[d.id]&&S.stat[d.id].ok>0&&!S.review.includes(d.id)).length}
+function setTab(t){st.tab=t;renderAll()}
+function startChap(c,mode){st.chap=c;st.secs=new Set();st.mode=mode||'all';startQuiz();st.tab='quiz';renderAll()}
+const CSH={1:'腸胃',2:'心血管',3:'呼吸',4:'中樞神經',5:'抗感染',6:'內分泌',7:'婦產 / 泌尿',9:'營養',10:'肌肉骨骼',11:'眼',12:'耳鼻喉',13:'皮膚',14:'疫苗 / 免疫',20:'其他'};
+const shortCh=c=>CSH[parseInt(c)]||chapName(c);
+function renderHome(){
+  const v=$('#view'),m=mastered(),tot=D.length,pc=tot?Math.round(m/tot*100):0,rv=S.review.length,sk=streak();
+  const act=st.q.length&&st.i<st.q.length;
+  const lastC=S.lastChap&&CHAPS.includes(S.lastChap)?S.lastChap:st.chap;
+  const goSub=act?`${esc(shortCh(st.chap))} · ${st.i+1} / ${st.q.length}`:`${esc(shortCh(lastC))} · ${D.filter(d=>d.ch===lastC).length} 隻`;
+  const topRv=CHAPS.map(c=>[c,D.filter(d=>d.ch===c&&S.review.includes(d.id)).length]).sort((a,b)=>b[1]-a[1])[0];
+  v.innerHTML=`<div class="hm-hd"><h2>Hi，今日溫習咩？<small>已掌握 ${m} / ${tot} 隻</small></h2><div class="hm-ring" style="background:conic-gradient(#6c4df6 0 ${pc}%,#ece9fb 0)"><div>${pc}%</div></div></div>
+  <button class="hm-sb" id="hmsb">🔍 搜尋 Brand / Generic …</button>
+  <div class="hm-stats"><button style="background:#e8f8ee;color:#1f7a55" disabled><b>${sk}</b>連續日數 🔥</button><button id="hmrv" style="background:#fff3dc;color:#a06c00"><b>${rv}</b>待溫習錯題</button><button style="background:#e7f5ff;color:#1f6f9f" disabled><b>${CHAPS.length}</b>章節</button></div>
+  <button class="hm-go" id="hmgo"><div><b>${act?'繼續出題':'開始出題'}</b><small>${goSub}</small></div><span>▶️</span></button>
+  <div class="hm-h3">按章節</div><div class="hm-g">${CHAPS.map((c,i)=>{const p=PAL[i%PAL.length],n=D.filter(d=>d.ch===c).length;return `<button data-c="${esc(c)}" style="background:${p[0]};color:${p[1]}">${esc(shortCh(c))}<small>${n}</small></button>`}).join('')}</div>`;
+  $('#hmsb').onclick=()=>openSearch('');
+  $('#hmgo').onclick=()=>{if(act)setTab('quiz');else startChap(lastC)};
+  $('#hmrv').onclick=()=>{if(rv&&topRv[1])startChap(topRv[0],'review');else{}};
+  v.querySelectorAll('.hm-g button').forEach(b=>b.onclick=()=>startChap(b.dataset.c))}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{const n=b.dataset.n;if(n==='search')openSearch('');else setTab(n)});
+function renderAll(){document.body.classList.toggle('home',st.tab==='home'||st.tab==='ai');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===st.tab));renderScope();({home:renderHome,quiz:renderQuiz,table:renderTable,prog:renderProg,ai:renderAI})[st.tab]();window.scrollTo(0,0)}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderAll()});
+Promise.all([fetch('drugs.json').then(r=>r.json()),PH.open().then(ok=>ok?PH.loadAll():0).catch(()=>0),fetch('labels.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('moa.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('cs.json').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('offlabel.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('bnf.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([j,,lb,mo,cs,ofl,bn])=>{BNF=bn||{};D=j;LB=lb||{};if(mo)MOA=mo;CS=cs||{};if(ofl)OFFL=ofl;D.forEach(d=>{d.sec=(d.sec||'').replace(/\s*:-\s*$/,'').trim()});CHAPS=[...new Set(D.map(d=>d.ch))];st.chap=CHAPS.find(c=>/^2 /.test(c))||CHAPS[0];
+  renderAll()})
+ .catch(e=>{$('#view').innerHTML='<div class="panel empty">載入資料失敗，請重新整理。</div>'});
+
+/* ---------- install / offline ---------- */
+let dip=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#inst');if(b)b.hidden=false});
+$('#inst').onclick=async()=>{if(!dip)return;try{dip.prompt();await dip.userChoice}catch(e){}dip=null;$('#inst').hidden=true};
+$('#how').onclick=()=>{const t=$('#howtxt');t.hidden=!t.hidden};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>

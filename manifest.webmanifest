@@ -1,0 +1,16 @@
+{
+  "name": "Fun Fun 配藥員",
+  "short_name": "Fun Fun 配藥員",
+  "description": "睇藥盒圖，練習 Brand / Generic / Strength / Class",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f4ff",
+  "theme_color": "#6c4df6",
+  "lang": "zh-HK",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
